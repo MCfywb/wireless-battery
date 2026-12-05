@@ -30,6 +30,9 @@
 | 阶段划分、里程碑优先级 | `docs/context/development-plan.md` §14、§15；顺序建议见 `feasibility-report.md` §7.1 |
 | "做完"的标准 | `docs/context/development-plan.md` §16 |
 | 现在做到哪了、卡在哪、下一步干什么 | `docs/context/NOW.md`（权威） |
+| 开工要建什么、先做哪一步、怎么算做完 | `docs/context/KICKOFF_PLAN.md`（§1 目标范围、§2 架构、§3 设计规范、§4 里程碑、§5 验证清单） |
+| 界面能写什么字、不能写什么字、尺寸与状态形态 | `docs/context/KICKOFF_PLAN.md` §3；硬规则见 `AGENTS.md` §6.9 |
+| 项目分几个、依赖方向、Provider 契约 | `docs/context/KICKOFF_PLAN.md` §2（权威）；原六项目方案见 `development-plan.md` §3 |
 | 风险有哪些、当前状态 | `docs/context/RISKS.md`（权威状态）；分析依据见 `development-plan.md` §17、`feasibility-report.md` §7.3 |
 | 已定的决定及理由 | `docs/context/DECISIONS.md`（权威） |
 | 怎么构建、怎么跑、怎么采集设备信息 | `docs/context/RUNBOOK.md`（权威执行状态） |
@@ -48,6 +51,7 @@
 | `docs/context/DECISIONS.md` | 决策 | 已确认 + 拟定（标注状态与来源） |
 | `docs/context/RISKS.md` | 风险 | 风险、验证缺口、缓解、当前状态 |
 | `docs/context/DEVICE_SUPPORT.md` | 范围 | 4 款设备、逐型号验证状态、待采集项、适配器划分 |
+| `docs/context/KICKOFF_PLAN.md` | 计划 | Phase 0 分层实施计划与验收清单 |
 | `docs/context/development-plan.md` | 计划 | 详细开发方案（属计划，非当前状态） |
 | `docs/context/feasibility-report.md` | 调研 | 可行性报告（证据等级口径以此为准） |
 | `docs/context/history/README.md` | 归档索引 | 有价值旧过程的入口 |

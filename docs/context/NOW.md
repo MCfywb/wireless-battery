@@ -4,10 +4,11 @@
 
 ## 当前目标
 
-1. 建立可接续的项目文档底座（本次完成）。
-2. 进入开发方案 Phase 0：硬件侦察与技术探针，先确认 4 款设备（含 AULA F87 Pro 键盘）真实可访问的读取路径，再写产品代码。
+1. 建立可接续的项目文档底座（已完成）。
+2. 按 `KICKOFF_PLAN.md` 推进 Phase 0：M0.1 托盘壳 → M0.2 模型与假数据 → M0.3 PnP 属性源 → M0.4 合并多源 → M0.5 打磨与发布。
+3. 硬件侦察与 M0 并行：设备实机采集不阻塞 M0.1–M0.2（空列表即可交付）。
 
-依据：`development-plan.md` §14 Phase 0、§15 里程碑（P0 优先）、文末"最终建议"。
+依据：`KICKOFF_PLAN.md`；阶段划分背景见 `development-plan.md` §14 Phase 0、§15 里程碑。
 
 ## 已完成（有证据）
 
@@ -20,6 +21,7 @@
 | 目标框架约束落地 | 根级 `global.json`（SDK `11.0.100`）、`Directory.Build.props`（`net11.0-windows`、x64）、`.gitignore`；仓库根 `dotnet --version` 返回 `11.0.100` | 2026-12-06 |
 | 命名与设备范围确定 | 项目名 `BatteryMonitor`（纳入参考项目同名区分约定）；设备范围扩至 4 款，新增 AULA F87 Pro；见 `DECISIONS.md` D-010、D-011 与 `DEVICE_SUPPORT.md` | 2026-12-06 |
 | 首次推送完成 | `5beb091` 已推送到 `origin/main`（经本地代理），其后改动尚未推送 | 2026-12-06 |
+| 开工计划就绪 | `docs/context/KICKOFF_PLAN.md`（目标/架构/设计规范/里程碑/验证清单）；文案纪律写入 `AGENTS.md` §6.9 与 `DECISIONS.md` D-012 | 2026-12-06 |
 
 ## 未开始（无任何证据，勿当作已完成）
 
@@ -32,7 +34,8 @@
 
 ## 阻塞与未知
 
-- `BLOCKED: requires physical device` — 4 款设备（含 AULA F87 Pro 与其 2.4G 接收器）必须在真机上采集身份信息。当前会话未见设备在场的证据。
+- **待你确认**：`DECISIONS.md` D-013–D-020（3 项目架构、界面不显示时间/来源、托盘不显示数字等），细化在 `KICKOFF_PLAN.md` §6。未确认前不动代码。
+- `BLOCKED: requires physical device` — 4 款设备（含 AULA F87 Pro 与其 2.4G 接收器）必须在真机上采集身份信息。当前会话未见设备在场的证据；此项不阻塞 M0.1–M0.2。
 - 未知：Windows 是否向第三方程序暴露 vivo 私有 RFCOMM 服务（`00000837-d102-11e1-9b23-00025b00a5a5`）——只有真机服务发现才能回答。
 - 未知：iQOO TWS 2 是否复用 vivo GAIA Profile。已知协议证据来自其他型号（如 TWS 3e），不能推及目标型号。
 - 未知：VALKYRIE M1 接收器是否存在主机侧可读电量接口。
@@ -40,12 +43,10 @@
 
 ## 下一步（按序，未执行）
 
-1. Phase 0 基建：创建解决方案与 `src/` 骨架（`global.json` 已将 SDK 锁到 11.0.100），验证 Release 构建。
-2. 编写 `DeviceInventory` 只读小工具：枚举蓝牙已配对设备、服务 UUID、USB VID/PID、HID 接口与报告长度。
-3. 对 vivo TWS 3i 做服务发现与最小只读握手 spike；对 iQOO TWS 2 **独立**重复一遍，不共享结论。
-4. 采集 VALKYRIE M1 接收器实机标识，先查标准 HID Battery Strength 与 Windows 设备属性。
-5. 按 `RUNBOOK.md` R-11 采集 AULA F87 Pro 三模身份，确认型号；能走标准 HID/系统属性则不写私有插件。
-6. 把上述结果写入 `DEVICE_SUPPORT.md` 的状态列（该文件已是设备范围权威，无需另建设备矩阵）。
+1. 等 D-013–D-020 确认 → 按 `KICKOFF_PLAN.md` M0.1 创建 3 个项目与托盘壳（`dotnet new` 后用 `dotnet build -c Release` 验证）。
+2. M0.2：模型 + `--demo` 假数据源，先证明 `null` / `0%` / 过期三态正确。
+3. M0.3：`pnp` 源接真实设备属性 —— 需要真机暴露电量者至少一台。
+4. 硬件侦察与 M0 并行：`RUNBOOK.md` R-05/R-06/R-11 采集 4 款设备身份，结果写入 `DEVICE_SUPPORT.md` 状态列。
 
 ## 证据入口
 
