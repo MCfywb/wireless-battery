@@ -5,17 +5,24 @@ namespace BatteryMonitor.App;
 
 internal sealed class TrayIcon : IDisposable
 {
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan SourceTimeout = TimeSpan.FromSeconds(3);
+
+    private readonly SynchronizationContext _ui = SynchronizationContext.Current!;
+    private readonly IReadOnlyList<IBatterySource> _sources;
     private readonly Icon _icon;
     private readonly NotifyIcon _notify;
     private readonly PopoverForm _popover;
+    private readonly RefreshScheduler _scheduler;
 
-    public TrayIcon()
+    public TrayIcon(IReadOnlyList<IBatterySource> sources)
     {
+        _sources = sources;
         _icon = TrayGlyph.Create();
         _popover = new PopoverForm();
 
         var menu = new ContextMenuStrip();
-        menu.Items.Add("刷新", null, (_, _) => Refresh());
+        menu.Items.Add("刷新", null, (_, _) => _ = RefreshAsync(CancellationToken.None));
         menu.Items.Add("打开日志文件夹", null, (_, _) => OpenLogFolder());
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("退出", null, (_, _) => Application.Exit());
@@ -36,10 +43,38 @@ internal sealed class TrayIcon : IDisposable
             }
         };
 
-        Refresh();
+        _scheduler = new RefreshScheduler(RefreshInterval, RefreshAsync);
+        _scheduler.Start();
     }
 
-    private void Refresh() => _popover.SetRows([]);
+    private async Task RefreshAsync(CancellationToken cancellationToken)
+    {
+        var readings = new List<DeviceReading>();
+
+        foreach (var source in _sources)
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(SourceTimeout);
+
+            try
+            {
+                readings.AddRange(await source.ReadAsync(timeout.Token).ConfigureAwait(false));
+            }
+            catch (OperationCanceledException)
+            {
+                // 超时：本轮丢弃该来源，不影响其它来源
+            }
+            catch (Exception)
+            {
+                // 来源失败不弹窗、不抛给界面；M0.5 接入日志后在此记录
+            }
+        }
+
+        var states = ReadingMerger.Merge(readings, DateTimeOffset.Now, RefreshInterval * 3);
+        var rows = states.Select(DeviceRowData.From).ToList();
+
+        _ui.Post(_ => _popover.SetRows(rows), null);
+    }
 
     private static void OpenLogFolder()
     {
@@ -49,6 +84,7 @@ internal sealed class TrayIcon : IDisposable
 
     public void Dispose()
     {
+        _scheduler.Dispose();
         _notify.Visible = false;
         _notify.Dispose();
         _icon.Dispose();

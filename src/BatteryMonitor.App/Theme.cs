@@ -13,6 +13,10 @@ internal static class Theme
     public const int IconSize = 16;
     public const int ValueWidth = 56;
 
+    public const float OpacityConnected = 1f;
+    public const float OpacityStale = 0.55f;
+    public const float OpacityDisconnected = 0.45f;
+
     public static readonly Color Canvas = SystemColors.Window;
     public static readonly Color Text = SystemColors.WindowText;
     public static readonly Color Meta = Alpha(SystemColors.WindowText, 0.60f);

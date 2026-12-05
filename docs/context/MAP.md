@@ -15,11 +15,15 @@ D:/code/wireless-battery/            # git 仓库根，分支 main
 ├─ docs/context/                     # NOW/MAP/RUNBOOK/DECISIONS/RISKS/DEVICE_SUPPORT/
 │                                    # KICKOFF_PLAN + 两份基线文档 + history/README.md
 └─ src/
-   ├─ BatteryMonitor.App/            # Program, TrayIcon, PopoverForm, DeviceRow, TrayGlyph, Theme
-   └─ BatteryMonitor.Core/           # DeviceReading, IBatterySource, DeviceKind, AppPaths
+   ├─ BatteryMonitor.App/            # Program, TrayIcon, PopoverForm, DeviceRow, TrayGlyph, Theme, DemoBatterySource(仅 Debug)
+   └─ BatteryMonitor.Core/           # DeviceReading, DeviceState, IBatterySource, ReadingMerger, RefreshScheduler, DeviceKind, AppPaths
+tests/
+   └─ BatteryMonitor.Tests/          # ReadingMergerTests（xUnit）
 ```
 
-不存在：`tests/`、`plugins/`、`templates/`、`packaging/`、`testdata/`、`BatteryMonitor.Providers/`、`README.md`。`Providers` 按计划在 M0.3 创建；测试项目待确认是否引入 NuGet 测试包。
+不存在：`plugins/`、`templates/`、`packaging/`、`testdata/`、`BatteryMonitor.Providers/`、`README.md`。`Providers` 按计划在 M0.3 创建。
+
+已引入的 NuGet 包（仅测试项目）：`Microsoft.NET.Test.Sdk 17.11.1`、`xunit 2.9.2`、`xunit.runner.visualstudio 2.8.2`。运行时代码零依赖。
 
 ## 2. 计划目录（部分已创建）
 
@@ -32,7 +36,7 @@ BatteryMonitor/
 │  ├─ BatteryMonitor.App/          # 已存在：托盘、弹层、行绘制、图标、主题
 │  ├─ BatteryMonitor.Core/         # 已存在：模型、契约、路径
 │  └─ BatteryMonitor.Providers/    # 未创建（M0.3：pnp / gatt / hid 三个只读源）
-├─ tests/BatteryMonitor.Tests/     # 未创建（M0.2 前需确认是否引入 xUnit）
+├─ tests/BatteryMonitor.Tests/     # 已存在：ReadingMergerTests（xUnit）
 └─ packaging/publish.ps1           # 未创建（M0.5：x64 自包含发布）
 ```
 

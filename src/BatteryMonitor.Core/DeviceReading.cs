@@ -9,4 +9,6 @@ public sealed record DeviceReading(
     int? Percent,
     bool? IsCharging,
     DateTimeOffset ObservedAt,
-    string Source);
+    string Source,
+    bool IsConnected,
+    DeviceKind Kind);

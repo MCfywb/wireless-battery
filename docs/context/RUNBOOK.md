@@ -36,15 +36,16 @@
 ## R-03 Release 构建与测试
 
 - 前置：R-02 完成。
-- 命令：`dotnet build -c Release`；`dotnet test -c Release`
-- 状态：构建 `已执行`（2026-12-06，0 警告 0 错误）；测试 `不可用`（尚无测试项目，M0.2 前需先确认是否引入 xUnit/NuGet 包）。
+- 命令：`dotnet build BatteryMonitor.sln -c Release`；`dotnet test BatteryMonitor.sln -c Release`
+- 验证信号：0 警告 0 错误；测试全绿。
+- 状态：`已执行`（2026-12-06）：构建 0 警告 0 错误；测试 **9 通过 / 0 失败**（`ReadingMergerTests`）。首次 NuGet 还原成功，未显式配置代理。
 
 ## R-04 运行托盘应用
 
 - 前置：已构建，路径 `src/BatteryMonitor.App/bin/x64/Release/net11.0-windows/BatteryMonitor.exe`。
 - 命令：直接运行 exe；调试时 `dotnet run --project src/BatteryMonitor.App -c Release`。
 - 验证信号：托盘出现图标；左键开合弹层；右键菜单四项；退出后进程消失。
-- 状态：`已执行（冒烟，2026-12-06）`：首实例存活 3 秒未崩溃、第二实例立即退出（单实例生效）、进程数 1、结束后 0 残留。**未做人工视觉验收**（图标外观、弹层布局、DPI、读屏）。
+- 状态：`已执行（冒烟，2026-12-06）`：Release 无数据源时首实例存活 3 秒未崩溃、第二实例立即退出（单实例生效）、进程数 1、结束后 0 残留；Debug 构建带 `--demo` 启动存活 5 秒未崩溃、清理后 0 残留。**未做人工视觉验收**（图标外观、弹层布局、三态观感、DPI、读屏）。
 
 ## R-05 采集蓝牙设备与服务 UUID
 

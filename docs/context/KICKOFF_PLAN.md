@@ -66,7 +66,7 @@ App ──→ Core ←── Providers
 public interface IBatterySource
 {
     string Id { get; }                                   // "pnp" / "gatt" / "hid"，用于日志与来源
-    Task<IReadOnlyList<DeviceReading>> ReadAsync(CancellationToken ct);
+    Task<IReadOnlyList<DeviceReading>> ReadAsync(CancellationToken cancellationToken);
 }
 
 public sealed record DeviceReading(
@@ -75,8 +75,12 @@ public sealed record DeviceReading(
     int? Percent,             // null = 没读到；0 = 确实 0%
     bool? IsCharging,
     DateTimeOffset ObservedAt,
-    string Source);
+    string Source,
+    bool IsConnected,         // 断连时即使有残留百分比，界面也显示"—"
+    DeviceKind Kind);         // 仅用于选图标
 ```
+
+合并结果另有 `DeviceState`（在 `DeviceReading` 基础上多一个 `IsStale`），由 `ReadingMerger.Merge(readings, now, staleAfter, priority)` 产出；数据层保留事实，是否显示由界面决定。
 
 约束（写进代码注释与测试）：
 
@@ -233,23 +237,22 @@ public sealed record DeviceReading(
 ```text
 src/
   BatteryMonitor.App/
-    Program.cs            # 单实例、启动
-    TrayIcon.cs           # NotifyIcon + 菜单
+    Program.cs            # 单实例、启动、注册数据源
+    TrayIcon.cs           # NotifyIcon + 菜单 + 刷新循环
     PopoverForm.cs        # 320 宽弹层
     DeviceRow.cs          # 44px 行绘制（自绘，不用 DataGrid）
-    SettingsForm.cs
+    TrayGlyph.cs          # 电池轮廓图标
     Theme.cs              # §3.2 全部常量
+    DemoBatterySource.cs  # 仅 Debug + --demo，Release 不存在
   BatteryMonitor.Core/
-    DeviceReading.cs
+    DeviceReading.cs / DeviceState.cs
     IBatterySource.cs
     ReadingMerger.cs      # 去重、优先级、过期
     RefreshScheduler.cs
-    Settings.cs
-    AppLog.cs
-  BatteryMonitor.Providers/
-    PnpBatterySource.cs
-    GattBatterySource.cs
-    HidBatterySource.cs
+    DeviceKind.cs / AppPaths.cs
+  BatteryMonitor.Providers/   # M0.3：pnp / gatt / hid
+tests/BatteryMonitor.Tests/
+    ReadingMergerTests.cs
 ```
 
 UI 用 `Form` + 自绘行，不用 `DataGridView`（它自带表头、选中样式、边框，全是"次要标签"）。

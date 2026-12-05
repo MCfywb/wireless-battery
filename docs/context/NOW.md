@@ -24,10 +24,12 @@
 | 开工计划就绪 | `docs/context/KICKOFF_PLAN.md`（目标/架构/设计规范/里程碑/验证清单）；文案纪律写入 `AGENTS.md` §6.9 与 `DECISIONS.md` D-012 | 2026-12-06 |
 | M0.1 托盘壳完成 | `BatteryMonitor.sln` + `src/BatteryMonitor.App`、`src/BatteryMonitor.Core` 共 2 个项目；`dotnet build -c Release` 0 警告 0 错误，产物 `net11.0-windows` | 2026-12-06 |
 | 运行时冒烟通过 | 首实例存活 3 秒未崩溃；第二实例立即退出（单实例）；进程数 1；强制结束后残留 0。**未做视觉验收** | 2026-12-06 |
+| M0.2 合并与测试完成 | `ReadingMerger`（优先级 hid > gatt > pnp、字段回退、过期只标记不清零、按名排序）+ `RefreshScheduler` + `DeviceState`；xUnit **9 项全绿**；`--demo` 演示源仅 Debug 构建存在 | 2026-12-06 |
+| 托盘图标重绘 | `TrayGlyph.cs`：电池轮廓 + 正极凸起，无刻度无数字 | 2026-12-06 |
 
 ## 未开始（无任何证据，勿当作已完成）
 
-- 托盘能跑，但**没有任何数据源**：弹层恒为 `无设备`；`Providers` 项目与测试项目未创建。
+- Release 下仍**没有真实数据源**：弹层恒为 `无设备`；演示源仅在 Debug + `--demo` 下存在。`Providers` 项目未创建。
 - 4 款设备的蓝牙服务 UUID / USB VID/PID / HID descriptor：未采集（键盘三模各自身份也未知）。
 - vivo TWS 3i、iQOO TWS 2 的私有通道握手与电量查询：未尝试。
 - AULA F87 Pro 的具体型号（Pro / Pro V2）与电量暴露方式：未核实。
@@ -35,7 +37,7 @@
 
 ## 阻塞与未知
 
-- **待你确认**：测试项目要引入 NuGet 包（`Microsoft.NET.Test.Sdk`、`xunit`、`xunit.runner.visualstudio`），且首次还原需联网（可能走代理）。确认前不建测试项目。
+- **待人工验收**：托盘图标、弹层三态（正常 / 未知 / 断连）、过期透明度、DPI、读屏 —— 需你亲眼看，我无法验证界面观感。
 - `BLOCKED: requires physical device` — 4 款设备（含 AULA F87 Pro 与其 2.4G 接收器）必须在真机上采集身份信息。当前会话未见设备在场的证据；此项不阻塞 M0.1–M0.2。
 - 未知：Windows 是否向第三方程序暴露 vivo 私有 RFCOMM 服务（`00000837-d102-11e1-9b23-00025b00a5a5`）——只有真机服务发现才能回答。
 - 未知：iQOO TWS 2 是否复用 vivo GAIA Profile。已知协议证据来自其他型号（如 TWS 3e），不能推及目标型号。
@@ -44,7 +46,7 @@
 
 ## 下一步（按序）
 
-1. M0.2：`ReadingMerger`（去重 / 优先级 / 过期）+ 测试项目（待包确认）+ `--demo` 假数据源，先证明 `null ≠ 0%`、过期不清零。
+1. M0.3：新建 `BatteryMonitor.Providers`，实现 `pnp` 源读 `System.Devices.BatteryLife` —— 需要至少一台系统已暴露电量的设备。
 2. M0.3：新建 `BatteryMonitor.Providers`，实现 `pnp` 源读 `System.Devices.BatteryLife` —— 需要至少一台系统已暴露电量的设备。
 3. 硬件侦察与 M0 并行：`RUNBOOK.md` R-05/R-06/R-11 采集 4 款设备身份，结果写入 `DEVICE_SUPPORT.md` 状态列。
 4. 视觉验收（需你本人看）：托盘图标外观、弹层布局、DPI 100/150/200%、深色模式。

@@ -9,13 +9,28 @@ internal sealed record DeviceRowData(
     int? Percent,
     bool? IsCharging,
     bool IsConnected,
-    DeviceKind Kind);
+    bool IsStale,
+    DeviceKind Kind)
+{
+    /// <summary>未连接时不显示数值：旧值不是实时值，显示它等于撒谎。</summary>
+    public static DeviceRowData From(DeviceState state) => new(
+        state.Name,
+        state.IsConnected ? state.Percent : null,
+        state.IsCharging,
+        state.IsConnected,
+        state.IsStale,
+        state.Kind);
+}
 
 internal static class DeviceRow
 {
     public static void Draw(Graphics g, Rectangle row, DeviceRowData data)
     {
-        var opacity = data.IsConnected ? 1f : 0.45f;
+        var opacity = !data.IsConnected
+            ? Theme.OpacityDisconnected
+            : data.IsStale
+                ? Theme.OpacityStale
+                : Theme.OpacityConnected;
 
         using var nameBrush = new SolidBrush(Theme.Alpha(Theme.Text, opacity));
         using var valueBrush = new SolidBrush(Theme.Alpha(Theme.Text, opacity));
