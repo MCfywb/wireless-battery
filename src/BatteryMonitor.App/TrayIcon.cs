@@ -62,16 +62,21 @@ internal sealed class TrayIcon : IDisposable
             }
             catch (OperationCanceledException)
             {
-                // 超时：本轮丢弃该来源，不影响其它来源
+                AppLog.Write($"source {source.Id} timed out");
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // 来源失败不弹窗、不抛给界面；M0.5 接入日志后在此记录
+                AppLog.Write($"source {source.Id} failed: {ex.GetType().Name} {ex.Message}");
             }
         }
 
         var states = ReadingMerger.Merge(readings, DateTimeOffset.Now, RefreshInterval * 3);
         var rows = states.Select(DeviceRowData.From).ToList();
+
+        var detail = string.Join("; ", states.Select(s =>
+            $"{s.Name}|{(s.Percent is { } p ? $"{p}%" : "null")}|{(s.IsConnected ? "on" : "off")}"));
+
+        AppLog.Write($"refresh sources={_sources.Count} readings={readings.Count} devices={states.Count} :: {detail}");
 
         _ui.Post(_ => _popover.SetRows(rows), null);
     }

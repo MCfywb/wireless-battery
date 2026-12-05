@@ -12,10 +12,17 @@
 
 | 设备 | 类型 | 连接模式（公开资料，待实机核实） | 第一阶段目标读数 | 状态 |
 | --- | --- | --- | --- | --- |
-| vivo TWS 3i | TWS 耳机 | 经典蓝牙；私有 RFCOMM 通道**未确认** | 左耳 / 右耳 / 充电盒 百分比 + 充电状态 | `unknown` |
+| vivo TWS 3i | TWS 耳机 | 经典蓝牙；私有 RFCOMM 通道**未确认** | 左耳 / 右耳 / 充电盒 百分比 + 充电状态 | `candidate` |
 | iQOO TWS 2 | TWS 耳机 | 经典蓝牙；私有 RFCOMM 通道**未确认** | 左耳 / 右耳 / 充电盒 百分比 + 充电状态 | `unknown` |
 | VALKYRIE M1 | 鼠标 | 2.4GHz 接收器 + 蓝牙（若该版本支持）+ 有线/底座 | 整机电量 + 充电状态（按设备实际可报字段） | `unknown` |
 | AULA F87 Pro | 机械键盘 | 三模：Type-C 有线 / 2.4G 接收器 / 蓝牙 | 整机电量 + 充电状态（键盘通常只有单一电池仓，不拆部件） | `unknown` |
+
+## 1.1 实测记录（只追加，不改写历史）
+
+| 日期 | 设备 | 观察 | 结论边界 |
+| --- | --- | --- | --- |
+| 2026-12-06 | vivo TWS 3i | 应用内 `pnp` 源枚举成功；`System.Devices.Aep.IsConnected` 为真；`System.Devices.BatteryLife` 缺失（日志 `vivo TWS 3i\|null\|on`） | 只证明 **P0 设备属性路径**对该机型不返回电量；不证明 GATT 0x180F 或私有 RFCOMM 不可用 |
+| 2026-12-06 | iQOO TWS 2 / VALKYRIE M1 / AULA F87 Pro | 未出现在蓝牙枚举结果中 | 未连接或未配对，无任何结论 |
 
 ## 2. AULA F87 Pro 已知与未知
 

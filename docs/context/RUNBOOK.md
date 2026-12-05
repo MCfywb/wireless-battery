@@ -54,6 +54,7 @@
 - 方式 B（可用替代）：Windows 设置 → 蓝牙和设备 → 设备属性，手工记录名称、连接状态、是否暴露电量；服务 UUID 需第三方工具（如 Bluetooth LE Explorer / 蓝牙服务枚举），`待核实` 具体工具与权限。
 - 验证信号：记录到设备名称、实例 ID、服务 UUID 列表、连接状态、采集时间。
 - 状态：`不可用`（工具未实现；未连接实机，无法确认设备在场）。
+- 2026-12-06 部分观察：应用内 `pnp` 源（AssociationEndpoint 枚举）已能列出已连接蓝牙设备并读到连接状态；`vivo TWS 3i` 的 `BatteryLife` 属性缺失。**服务 UUID 仍未采集**，需专用枚举。
 - 注意：`00000837-d102-11e1-9b23-00025b00a5a5` 是 vivo TWS 家族（TWS 3e）的候选 UUID，**不是** TWS 3i/iQOO TWS 2 的已验证事实。
 
 ## R-06 采集 VALKYRIE M1 的 USB/HID 身份

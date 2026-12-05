@@ -6,8 +6,12 @@
     依据：docs/context/MAP.md §3、docs/context/DECISIONS.md D-009。
   -->
   <PropertyGroup>
-    <!-- 目标框架：.NET 11 + Windows 桌面 API（WinRT/蓝牙/HID/NotifyIcon） -->
-    <TargetFramework>net11.0-windows</TargetFramework>
+    <!--
+      目标框架：.NET 11 + Windows 10.0.26100 平台版本。
+      平台版本号是必需的：读蓝牙设备电量要走 WinRT（Windows.Devices.Enumeration），
+      纯 net11.0-windows 不含 WinRT 投影。
+    -->
+    <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
     <LangVersion>latest</LangVersion>
 
     <!-- 语言与质量基线 -->

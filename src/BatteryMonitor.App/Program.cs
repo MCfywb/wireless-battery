@@ -1,4 +1,5 @@
 using BatteryMonitor.Core;
+using BatteryMonitor.Providers;
 
 namespace BatteryMonitor.App;
 
@@ -23,7 +24,10 @@ internal static class Program
 
     private static List<IBatterySource> CreateSources(string[] args)
     {
-        var sources = new List<IBatterySource>();
+        var sources = new List<IBatterySource>
+        {
+            new PnpBatterySource(),
+        };
 
 #if DEBUG
         if (args.Contains("--demo", StringComparer.Ordinal))

@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BatteryMonitor.Core\BatteryMonitor.Core.csproj" />
+    <ProjectReference Include="..\BatteryMonitor.Providers\BatteryMonitor.Providers.csproj" />
   </ItemGroup>
 
 </Project>

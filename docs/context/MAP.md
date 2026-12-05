@@ -16,12 +16,13 @@ D:/code/wireless-battery/            # git 仓库根，分支 main
 │                                    # KICKOFF_PLAN + 两份基线文档 + history/README.md
 └─ src/
    ├─ BatteryMonitor.App/            # Program, TrayIcon, PopoverForm, DeviceRow, TrayGlyph, Theme, DemoBatterySource(仅 Debug)
-   └─ BatteryMonitor.Core/           # DeviceReading, DeviceState, IBatterySource, ReadingMerger, RefreshScheduler, DeviceKind, AppPaths
+   ├─ BatteryMonitor.Core/           # DeviceReading, DeviceState, IBatterySource, ReadingMerger, RefreshScheduler, DeviceKind, AppPaths, AppLog
+   └─ BatteryMonitor.Providers/      # PnpBatterySource, PercentParser, DeviceKindGuesser
 tests/
-   └─ BatteryMonitor.Tests/          # ReadingMergerTests（xUnit）
+   └─ BatteryMonitor.Tests/          # ReadingMergerTests + ProvidersTests（xUnit）
 ```
 
-不存在：`plugins/`、`templates/`、`packaging/`、`testdata/`、`BatteryMonitor.Providers/`、`README.md`。`Providers` 按计划在 M0.3 创建。
+不存在：`plugins/`、`templates/`、`packaging/`、`testdata/`、`README.md`。`gatt`/`hid` 源在 M0.4 加入同一个 `Providers` 项目。
 
 已引入的 NuGet 包（仅测试项目）：`Microsoft.NET.Test.Sdk 17.11.1`、`xunit 2.9.2`、`xunit.runner.visualstudio 2.8.2`。运行时代码零依赖。
 
@@ -49,7 +50,8 @@ BatteryMonitor/
 | 操作系统 | Windows `10.0.26300`（Windows 11 内核版本号） | `cmd /c ver`，2026-12-06 |
 | .NET SDK | `11.0.100`（`C:\Program Files\dotnet\sdk`） | `dotnet --list-sdks`，2026-12-06 |
 | .NET 运行时 | `Microsoft.NETCore.App 11.0.0`、`Microsoft.WindowsDesktop.App 11.0.0`（另装 5.0–10.0 多个版本） | `dotnet --list-runtimes`，2026-12-06 |
-| 目标框架 | `net11.0-windows`，x64；由根级 `Directory.Build.props` 统一设置，项目可覆盖 | `Directory.Build.props`；DECISIONS D-009 |
+| 目标框架 | `net11.0-windows10.0.26100.0`，x64；由根级 `Directory.Build.props` 统一设置，项目可覆盖 | `Directory.Build.props`；DECISIONS D-009 / D-021 |
+| Windows SDK 引用 | `Microsoft.Windows.SDK.NET.Ref 10.0.26100.87`（本地 NuGet 缓存命中，离线可用） | 构建产物路径；2026-12-06 |
 | SDK 锁定 | `global.json` → `11.0.100`（`rollForward: latestFeature`）；仓库根 `dotnet --version` 返回 `11.0.100` | 实测 2026-12-06 |
 | git 远程 / 分支 | `origin` = github.com/MCfywb/wireless-battery，`main` | `git remote -v`，2026-12-06 |
 | 蓝牙适配器型号/驱动 | 待核实 | 未采集 |

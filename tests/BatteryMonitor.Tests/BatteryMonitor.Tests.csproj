@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\BatteryMonitor.Core\BatteryMonitor.Core.csproj" />
+    <ProjectReference Include="..\..\src\BatteryMonitor.Providers\BatteryMonitor.Providers.csproj" />
   </ItemGroup>
 
 </Project>

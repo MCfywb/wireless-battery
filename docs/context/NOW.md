@@ -26,10 +26,13 @@
 | 运行时冒烟通过 | 首实例存活 3 秒未崩溃；第二实例立即退出（单实例）；进程数 1；强制结束后残留 0。**未做视觉验收** | 2026-12-06 |
 | M0.2 合并与测试完成 | `ReadingMerger`（优先级 hid > gatt > pnp、字段回退、过期只标记不清零、按名排序）+ `RefreshScheduler` + `DeviceState`；xUnit **9 项全绿**；`--demo` 演示源仅 Debug 构建存在 | 2026-12-06 |
 | 托盘图标重绘 | `TrayGlyph.cs`：电池轮廓 + 正极凸起，无刻度无数字 | 2026-12-06 |
+| M0.3 `pnp` 源代码完成 | `BatteryMonitor.Providers` 项目 + `PnpBatterySource`（AssociationEndpoint 枚举蓝牙设备、读 `System.Devices.BatteryLife`）+ `PercentParser`/`DeviceKindGuesser`；`AppLog` 单文件日志；测试 **24 项全绿**；构建 0 警告 | 2026-12-06 |
+| **真机观察：P0 路径对 TWS 3i 无效** | 运行日志 `refresh sources=1 readings=1 devices=1 :: vivo TWS 3i\|null\|on` —— 设备被枚举、连接状态为真，但 `BatteryLife` 属性缺失。**这是该机型的实测证据，不是推测** | 2026-12-06 |
 
 ## 未开始（无任何证据，勿当作已完成）
 
-- Release 下仍**没有真实数据源**：弹层恒为 `无设备`；演示源仅在 Debug + `--demo` 下存在。`Providers` 项目未创建。
+- Release 下数据源只有 `pnp` 一个；其余 3 款设备当前未出现在枚举结果中（未连接或未配对）。
+- `gatt` / `hid` 源未实现；`M0.3` 的验收信号（"至少一台设备显示真实百分比"）**未达成**。
 - 4 款设备的蓝牙服务 UUID / USB VID/PID / HID descriptor：未采集（键盘三模各自身份也未知）。
 - vivo TWS 3i、iQOO TWS 2 的私有通道握手与电量查询：未尝试。
 - AULA F87 Pro 的具体型号（Pro / Pro V2）与电量暴露方式：未核实。
@@ -46,10 +49,10 @@
 
 ## 下一步（按序）
 
-1. M0.3：新建 `BatteryMonitor.Providers`，实现 `pnp` 源读 `System.Devices.BatteryLife` —— 需要至少一台系统已暴露电量的设备。
-2. M0.3：新建 `BatteryMonitor.Providers`，实现 `pnp` 源读 `System.Devices.BatteryLife` —— 需要至少一台系统已暴露电量的设备。
-3. 硬件侦察与 M0 并行：`RUNBOOK.md` R-05/R-06/R-11 采集 4 款设备身份，结果写入 `DEVICE_SUPPORT.md` 状态列。
-4. 视觉验收（需你本人看）：托盘图标外观、弹层布局、DPI 100/150/200%、深色模式。
+1. M0.4 `gatt` 源：枚举 BLE 设备的 Battery Service（`0x180F`），验证 TWS 3i 是否提供标准 GATT 电量 —— 这是 P0 失效后的下一个标准路径。
+2. 并行 R-05：采集 TWS 3i 的服务 UUID 清单，以及 iQOO TWS 2 / VALKYRIE M1 / F87 Pro 的身份（需各自连接）。
+3. 分支判断：若 GATT 也没有电量 → 触发 `D-013` 的"改回条件"，需你决定是否启用私有 RFCOMM 插件与宿主；在此之前不写私有协议。
+4. 视觉验收（需你本人看）：托盘图标外观、弹层布局、DPI 100/150/200%、深色模式、读屏。
 
 ## 证据入口
 
