@@ -29,20 +29,20 @@ D:/code/wireless-battery/            # git 仓库根，分支 main
 
 ## 2. 计划目录（未创建）
 
-来源：`development-plan.md` §3.3。落地时如与本表不同，以实际目录为准并修订本节。
+来源：`development-plan.md` §3.3。项目名按 `DECISIONS.md` D-010 定为 `BatteryMonitor`（方案原文写的 `PeripheralBatteryMonitor` 已作废）。落地时如与本表不同，以实际目录为准并修订本节。
 
 ```text
-PeripheralBatteryMonitor/
-├─ PeripheralBatteryMonitor.sln
-├─ Directory.Build.props / global.json / README.md
+BatteryMonitor/
+├─ BatteryMonitor.sln
+├─ Directory.Build.props / global.json / .gitignore / README.md
 ├─ src/
-│  ├─ PeripheralBattery.App/          # WinForms、NotifyIcon、菜单、设置
-│  ├─ PeripheralBattery.Core/         # 电量模型、调度、去重、过期
-│  ├─ PeripheralBattery.Windows/      # BT/BLE/HID/PnP 封装
-│  ├─ PeripheralBattery.PluginHost/   # Worker 生命周期 + JSONL IPC
-│  ├─ PeripheralBattery.PluginSdk/    # manifest、模型、契约
-│  └─ PeripheralBattery.Diagnostics/  # 设备清单、日志打包、脱敏
-├─ plugins/{builtin, vivo-tws-3i, iqoo-tws-2, valkyrie-m1-2p4g}/
+│  ├─ BatteryMonitor.App/          # WinForms、NotifyIcon、菜单、设置
+│  ├─ BatteryMonitor.Core/         # 电量模型、调度、去重、过期
+│  ├─ BatteryMonitor.Windows/      # BT/BLE/HID/PnP 封装
+│  ├─ BatteryMonitor.PluginHost/   # Worker 生命周期 + JSONL IPC
+│  ├─ BatteryMonitor.PluginSdk/    # manifest、模型、契约
+│  └─ BatteryMonitor.Diagnostics/  # 设备清单、日志打包、脱敏
+├─ plugins/{builtin, vivo-tws-3i, iqoo-tws-2, valkyrie-m1-2p4g, aula-f87pro}/
 ├─ templates/DevicePlugin.Template/
 ├─ tests/                             # Core / Windows / Protocol / PluginHost / HardwareTests
 ├─ testdata/{sanitized-packets, expected-readings}/
@@ -69,8 +69,8 @@ PeripheralBatteryMonitor/
 
 | 位置 | 内容 | 依据 / 状态 |
 | --- | --- | --- |
-| `%LocalAppData%/PeripheralBatteryMonitor/` | 用户设置、设备别名、插件安装记录 | 计划；`development-plan.md` §5.1 |
-| `%LocalAppData%/PeripheralBatteryMonitor/plugins/<plugin-id>/` | 已安装插件 | 计划 |
+| `%LocalAppData%/BatteryMonitor/` | 用户设置、设备别名、插件安装记录 | 计划；`development-plan.md` §5.1（原写 `PeripheralBatteryMonitor`） |
+| `%LocalAppData%/BatteryMonitor/plugins/<plugin-id>/` | 已安装插件 | 计划 |
 | 日志目录 | 未定路径，需支持保留天数与导出 | 计划；`development-plan.md` §6.3、§12 |
 | 注册表 / 开机启动 | 当前用户范围，免管理员 | 计划；§6.3 |
 

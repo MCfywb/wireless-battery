@@ -9,6 +9,10 @@
 
 ---
 
+> **项目侧更新（2026-12-06，非本方案原文）**
+> 项目名已定为 `BatteryMonitor`：文中出现的 `PeripheralBatteryMonitor.sln`、`PeripheralBatteryMonitor.*` 项目名、`%LocalAppData%/PeripheralBatteryMonitor/` 路径，一律按 `BatteryMonitor` 理解（依据 `DECISIONS.md` D-010）。
+> 设备范围已扩为 4 款，新增 AULA F87 Pro 键盘：§1.2 的设备表是 2026-10-26 基线，**当前范围与逐型号验证状态以 `DEVICE_SUPPORT.md` 为准**（依据 D-011）。
+
 ## 0. 给编码 Agent 的总指令
 
 你正在实现一个 Windows 设备电量托盘应用，不是一个通用设备管理套件。首要目标是可靠地显示当前拥有的三款外设电量，并使未来新增设备的协议读取办法可以独立开发、测试、启用、禁用和卸载。

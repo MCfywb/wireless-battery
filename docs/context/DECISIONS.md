@@ -33,13 +33,30 @@
 - 来源：用户指令（2026-12-06），落地方式由用户在"只加构建约束 / 建解决方案骨架 / 只改文档"中选定第一项。
 - 状态：`已确认`。
 
+### D-010 项目名定为 BatteryMonitor
+
+- 决策：解决方案名、根命名空间、配置目录统一使用 `BatteryMonitor`（如 `BatteryMonitor.sln`、`BatteryMonitor.App`、`%LocalAppData%/BatteryMonitor/`）。
+- 理由：用户指定。短、与领域一致，替代方案中临时使用的 `PeripheralBatteryMonitor`。
+- 已知副作用：调研文档中的参考项目 `JKWTCN/BatteryMonitor`（Qt/C++ 上游）与本地项目同名。约定：正文中"本项目 BatteryMonitor"指本仓库，"上游 BatteryMonitor / [R1]"指该开源项目；引用来源时始终带仓库归属。
+- 范围：`development-plan.md` §3.3、§5.2 仍写 `PeripheralBatteryMonitor`，按本决策理解为 `BatteryMonitor`；实际目录以 `MAP.md` 为准。
+- 来源：用户指令（2026-12-06）。
+- 状态：`已确认`。
+
+### D-011 第一阶段设备范围增加 AULA F87 Pro 键盘
+
+- 决策：设备范围由 3 款扩为 4 款，新增 AULA F87 Pro 机械键盘；其读数目标为整机电量与充电状态（不拆部件）。设备清单、公开资料与待采集项统一记录在 `docs/context/DEVICE_SUPPORT.md`，该文件为范围权威。
+- 理由：用户要求纳入自有设备；键盘与鼠标共用"标准 HID Battery Strength 优先"的读取路径，复用现有 provider 分层，不需要新架构。
+- 待确认：本机是 **F87 Pro** 还是 **F87 Pro V2**（电池与驱动形态不同，DID/协议可能不同）；三模各自的 VID/PID；是否暴露标准 HID 电池页面。
+- 来源：用户指令（2026-12-06）；公开规格来自京东商品页与 AULA 官网（检索 2026-12-05），仅作假设，不作兼容性证据。
+- 状态：`已确认`（范围）；具体型号与协议细节 `待核实`。
+
 ## 拟定（来自开发方案，待所有者确认）
 
 以下四条是 `development-plan.md` §2 的 ADR。记录在此便于引用，但状态仍是"拟定"：
 
 | ID | 决策内容 | 依据 | 待确认点 |
 | --- | --- | --- | --- |
-| D-003 | 采用 C# / .NET 11（STS）/ WinForms `NotifyIcon`，x64 自包含发布 | ADR-001；本机已装 SDK 11.0.100 | 目标框架已由 D-009 确认；仍待确认：WinRT RFCOMM/BLE 在桌面项目中的可用性（未 spike）、项目命名（`PeripheralBatteryMonitor` vs 仓库名） |
+| D-003 | 采用 C# / .NET 11（STS）/ WinForms `NotifyIcon`，x64 自包含发布 | ADR-001；本机已装 SDK 11.0.100 | 目标框架已由 D-009 确认、命名已由 D-010 确认；仍待确认：WinRT RFCOMM/BLE 在桌面项目中的可用性（未 spike） |
 | D-004 | 核心内置"Windows 标准蓝牙/BLE + 标准 HID"读取；型号私有协议走独立插件，每个型号独立 Profile | ADR-002 | 尚无插件实现，分层未落地 |
 | D-005 | 插件通过独立 Worker 进程 + stdin/stdout JSON Lines IPC 运行；`AssemblyLoadContext` 不作安全沙箱 | ADR-003 | IPC 超时/熔断阈值未实测 |
 | D-006 | 复用开源协议证据而非照搬整套应用；GPL-3.0 代码复制前先做许可决策 | ADR-004 | 尚未确定是否引用任何上游源码，NOTICE 未建立 |

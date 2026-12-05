@@ -28,8 +28,8 @@
 
 ### R-02b 创建解决方案与项目（未执行）
 
-- 前置：R-01、R-02a 通过；确认项目命名（当前计划名 `PeripheralBatteryMonitor`，与仓库名 `wireless-battery` 不一致，落地前需确定）。
-- 步骤：`dotnet new sln` → `dotnet new winforms`（App）/ `classlib`（Core、Windows、PluginHost、PluginSdk、Diagnostics）→ 加入 sln；不要在各 `.csproj` 重复写 `TargetFramework`，继承根级设置。
+- 前置：R-01、R-02a 通过；项目名已定为 `BatteryMonitor`（DECISIONS D-010）。若要与仓库名 `wireless-battery` 对齐可再议，但当前按 D-010 执行。
+- 步骤：`dotnet new sln -n BatteryMonitor` → `dotnet new winforms`（`BatteryMonitor.App`）/ `classlib`（`Core`、`Windows`、`PluginHost`、`PluginSdk`、`Diagnostics`）→ 加入 sln；不要在各 `.csproj` 重复写 `TargetFramework`，继承根级设置。
 - 验证信号：`dotnet build -c Release` 成功；生成的 `obj/project.assets.json` 中 `targetFramework` 为 `net11.0-windows`。
 - 状态：`未执行`。
 
@@ -42,8 +42,8 @@
 
 ## R-04 运行托盘应用
 
-- 前置：`src/PeripheralBattery.App` 存在且已构建。
-- 命令：`dotnet run --project src/PeripheralBattery.App -c Release`
+- 前置：`src/BatteryMonitor.App` 存在且已构建。
+- 命令：`dotnet run --project src/BatteryMonitor.App -c Release`
 - 验证信号：托盘出现图标；右键菜单可打开；退出后进程消失、无残留 Worker。
 - 状态：`不可用`。
 
@@ -92,6 +92,17 @@
 - 验证信号：导出包不含 MAC、序列号、用户目录绝对路径；脱敏预览可查看。
 - 状态：`不可用`。
 
+## R-11 AULA F87 Pro 三模身份采集
+
+- 前置：键盘在手边、已充电；确认型号是 **F87 Pro** 还是 **F87 Pro V2**（机身/包装/序列号贴纸）。
+- 步骤：三种模式各采集一遍，每换一次模式等待 Windows 重新枚举设备 ——
+  1. Type-C 有线：记录 VID/PID、接口数量、是否出现独立 HID collection。
+  2. 2.4G 接收器：记录接收器 VID/PID（很可能与有线不同）、报告长度、是否有 Battery Strength。
+  3. 蓝牙：记录蓝牙设备名、服务 UUID（重点 `0x180F`）、系统是否暴露电量。
+- 验证信号：三份记录分别带时间与模式标注；同一物理设备是否出现重复实例、切换后是否残留旧实例写清楚。
+- 状态：`未执行`（无实机采集）。
+- 禁止：不发送灯光、宏、固件等任何写入命令；官方驱动只用于观察是否会显示电量，不从中反推协议后再写命令。
+
 ## 未执行命令清单（防止误读为已验证）
 
-`dotnet new`、`dotnet build`、`dotnet test`、`dotnet run`、USBTreeView、USBPcap、Wireshark、任何 RFCOMM 连接 —— 均**未在本项目执行过**。
+`dotnet new`、`dotnet build`、`dotnet test`、`dotnet run`、USBTreeView、USBPcap、Wireshark、任何 RFCOMM 连接、任何键盘/鼠标模式切换采集 —— 均**未在本项目执行过**。

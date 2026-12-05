@@ -4,8 +4,9 @@
 
 ## 1. 项目定位
 
-Windows 系统托盘外设电量监控程序（个人本机使用）。第一阶段目标是可靠显示 vivo TWS 3i、iQOO TWS 2、VALKYRIE M1 三款设备的电量，并让"新增设备"以独立插件方式扩展，而不改动托盘核心。默认只读，绝不伪造电量。
+项目名 **BatteryMonitor**（解决方案名、命名空间前缀、配置目录名均用它）。Windows 系统托盘外设电量监控程序（个人本机使用）。第一阶段目标是可靠显示 4 款设备的电量——vivo TWS 3i、iQOO TWS 2、VALKYRIE M1、AULA F87 Pro——并让"新增设备"以独立插件方式扩展，而不改动托盘核心。默认只读，绝不伪造电量。
 
+- 设备范围与逐型号验证状态（权威）：[docs/context/DEVICE_SUPPORT.md](docs/context/DEVICE_SUPPORT.md)
 - 目标、边界与非目标：[docs/context/development-plan.md](docs/context/development-plan.md) §1
 - 可行性论证与开源项目取舍：[docs/context/feasibility-report.md](docs/context/feasibility-report.md) §1–§4
 
@@ -47,6 +48,7 @@ Windows 系统托盘外设电量监控程序（个人本机使用）。第一阶
 | `docs/context/RUNBOOK.md` | 有依据的操作步骤、前置条件、验证信号、执行状态 | 操作方法变化时 |
 | `docs/context/DECISIONS.md` | 已确认决策、理由、范围、来源 | 决策确认或被替代时 |
 | `docs/context/RISKS.md` | 有证据的风险、验证缺口、缓解措施及当前状态 | 证据或状态变化时 |
+| `docs/context/DEVICE_SUPPORT.md` | 第一阶段设备范围、逐型号验证状态、每款设备的待采集项 | 范围调整或某型号状态变化时 |
 | `docs/context/history/README.md` | 历史归档索引 | 发生归档时 |
 | `docs/context/development-plan.md` | 开发方案正文（阶段性计划、架构、测试策略） | 方案本身修订时（属计划，非当前状态） |
 | `docs/context/feasibility-report.md` | 可行性调研正文（协议线索、开源项目、证据等级口径） | 调研结论实质变化时 |
