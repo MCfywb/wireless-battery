@@ -1,0 +1,97 @@
+# RUNBOOK
+
+操作的唯一权威：步骤、前置条件、验证信号、执行状态。执行对应操作前读本文件。
+
+状态图例：
+- `已执行`：本轮实际运行并有输出，注明日期。
+- `未执行`：步骤有依据但从未在本仓库运行过。
+- `不可用`：前置条件不满足（缺文件/缺工具/缺设备），执行会失败。
+- `待核实`：来源不明或版本可能已变，使用前需核对。
+
+重要：本文件的命令是操作说明，**不构成执行授权**；"命令已写好"不等于"执行成功"。
+
+## R-01 核对 .NET 工具链
+
+- 前置：无。
+- 命令：`dotnet --list-sdks` / `dotnet --list-runtimes` / `cmd /c ver`
+- 验证信号：SDK 含 `11.0.100`；运行时含 `Microsoft.NETCore.App 11.0.0`。
+- 状态：`已执行`（2026-12-06）。输出摘要：SDK `11.0.100`；运行时 5.0.17–11.0.0 多版本；Windows `10.0.26300`。
+
+## R-02 仓库级构建约束与解决方案骨架
+
+### R-02a 构建约束（已完成）
+
+- 步骤：根目录建 `global.json`（SDK `11.0.100`，`rollForward: latestFeature`）；建 `Directory.Build.props`（`TargetFramework=net11.0-windows`、`Platforms/PlatformTarget=x64`、`RuntimeIdentifiers=win-x64`、`Nullable`/`ImplicitUsings` 开启）；建 `.gitignore` 排除 `bin/`、`obj/`、`TestResults/` 等。
+- 验证信号：仓库根 `dotnet --version` 返回 `11.0.100`，无 "global.json not found / incompatible SDK" 报错。
+- 状态：`已执行`（2026-12-06），实测输出 `11.0.100`。
+- 局限：仓库尚无 `.csproj`，因此只验证了 SDK 选择逻辑，**未验证任何实际编译**。
+
+### R-02b 创建解决方案与项目（未执行）
+
+- 前置：R-01、R-02a 通过；确认项目命名（当前计划名 `PeripheralBatteryMonitor`，与仓库名 `wireless-battery` 不一致，落地前需确定）。
+- 步骤：`dotnet new sln` → `dotnet new winforms`（App）/ `classlib`（Core、Windows、PluginHost、PluginSdk、Diagnostics）→ 加入 sln；不要在各 `.csproj` 重复写 `TargetFramework`，继承根级设置。
+- 验证信号：`dotnet build -c Release` 成功；生成的 `obj/project.assets.json` 中 `targetFramework` 为 `net11.0-windows`。
+- 状态：`未执行`。
+
+## R-03 Release 构建与测试
+
+- 前置：R-02 完成。
+- 命令：`dotnet build -c Release`；`dotnet test -c Release`
+- 验证信号：0 error；测试全部通过；失败项写入 `NOW.md`。
+- 状态：`不可用`（无代码）。
+
+## R-04 运行托盘应用
+
+- 前置：`src/PeripheralBattery.App` 存在且已构建。
+- 命令：`dotnet run --project src/PeripheralBattery.App -c Release`
+- 验证信号：托盘出现图标；右键菜单可打开；退出后进程消失、无残留 Worker。
+- 状态：`不可用`。
+
+## R-05 采集蓝牙设备与服务 UUID
+
+- 前置：目标耳机已与 Windows 配对/连接；只读操作。
+- 方式 A（计划）：运行 `DeviceInventory` 诊断工具（未实现）。
+- 方式 B（可用替代）：Windows 设置 → 蓝牙和设备 → 设备属性，手工记录名称、连接状态、是否暴露电量；服务 UUID 需第三方工具（如 Bluetooth LE Explorer / 蓝牙服务枚举），`待核实` 具体工具与权限。
+- 验证信号：记录到设备名称、实例 ID、服务 UUID 列表、连接状态、采集时间。
+- 状态：`不可用`（工具未实现；未连接实机，无法确认设备在场）。
+- 注意：`00000837-d102-11e1-9b23-00025b00a5a5` 是 vivo TWS 家族（TWS 3e）的候选 UUID，**不是** TWS 3i/iQOO TWS 2 的已验证事实。
+
+## R-06 采集 VALKYRIE M1 的 USB/HID 身份
+
+- 前置：接收器已插入；USBTreeView（或设备管理器"硬件 ID"）可用。
+- 步骤：记录 `VID_xxxx&PID_yyyy`、接口数量、HID Usage Page/Usage、Report Descriptor、Input/Output/Feature 报告长度；检查是否已有标准 Battery Strength。
+- 验证信号：形成完整 descriptor 记录与报告长度清单，可复现。
+- 状态：`未执行`（工具未安装、设备未确认在场）。
+
+## R-07 USB 侧抓包
+
+- 前置：USBPcap + Wireshark 安装；目标为接收器与主机之间的交换。
+- 步骤：只过滤目标设备；在"打开电量页面/刷新"等单一动作前后分段抓取；导出 pcap 并脱敏。
+- 验证信号：能对齐动作与报告；样本进入 `testdata/sanitized-packets/`（目录未建）。
+- 状态：`未执行`。
+- 注意：USB 侧抓到报告 ≠ 看到 2.4GHz 空口；不得据此宣称已解析无线协议。
+
+## R-08 耳机私有通道最小只读探测
+
+- 前置：R-05 完成且发现候选 RFCOMM/GATT 通道；已实现 `IRfcommTransport` 抽象（未实现）。
+- 步骤：连接 → 最小握手（候选 `0x0300`）→ 仅发 `0x0207` 查询 → 记录原始帧 → 校验 `0x8207` 响应长度/命令码/百分比范围。
+- 验证信号：收到结构合法响应并留脱敏 fixture；无响应时记录具体失败边界（超时/拒绝/通道不存在）。
+- 状态：`不可用`（无代码、无实机）。
+- 禁止：不得复现降噪、配对、EQ 等写命令。
+
+## R-09 插件安装 / 卸载 / 回滚
+
+- 前置：插件管理 UI 与 manifest 校验实现（未实现）。
+- 步骤：导入本地 zip → 显示 manifest 与 SHA-256 → 以禁用状态安装 → 用户显式启用 → 失败可回滚。
+- 验证信号：禁用后不再轮询；卸载后 Worker 进程不存在；目录内无越界文件。
+- 状态：`不可用`。
+
+## R-10 日志与诊断导出
+
+- 前置：诊断模块实现（未实现）。
+- 验证信号：导出包不含 MAC、序列号、用户目录绝对路径；脱敏预览可查看。
+- 状态：`不可用`。
+
+## 未执行命令清单（防止误读为已验证）
+
+`dotnet new`、`dotnet build`、`dotnet test`、`dotnet run`、USBTreeView、USBPcap、Wireshark、任何 RFCOMM 连接 —— 均**未在本项目执行过**。

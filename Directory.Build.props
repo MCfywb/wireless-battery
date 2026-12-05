@@ -1,0 +1,29 @@
+<Project>
+
+  <!--
+    仓库级编译约定。单个项目可在自己的 .csproj 中覆盖任意属性
+    （例如测试项目需要 net11.0-windows 之外的设置，或需要 Exe 输出类型）。
+    依据：docs/context/MAP.md §3、docs/context/DECISIONS.md D-009。
+  -->
+  <PropertyGroup>
+    <!-- 目标框架：.NET 11 + Windows 桌面 API（WinRT/蓝牙/HID/NotifyIcon） -->
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+
+    <!-- 语言与质量基线 -->
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+
+    <!-- 仅 x64：目标环境为个人 Windows 10/11 x64，自包含发布 -->
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+
+    <!-- 先不把警告当错误，避免早期骨架被无关告警阻塞；稳定后再评估 -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>
