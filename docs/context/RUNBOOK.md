@@ -26,26 +26,25 @@
 - 状态：`已执行`（2026-12-06），实测输出 `11.0.100`。
 - 局限：仓库尚无 `.csproj`，因此只验证了 SDK 选择逻辑，**未验证任何实际编译**。
 
-### R-02b 创建解决方案与项目（未执行）
+### R-02b 创建解决方案与项目（已执行）
 
-- 前置：R-01、R-02a 通过；项目名已定为 `BatteryMonitor`（DECISIONS D-010）。若要与仓库名 `wireless-battery` 对齐可再议，但当前按 D-010 执行。
-- 步骤：`dotnet new sln -n BatteryMonitor` → `dotnet new winforms`（`BatteryMonitor.App`）/ `classlib`（`Core`、`Windows`、`PluginHost`、`PluginSdk`、`Diagnostics`）→ 加入 sln；不要在各 `.csproj` 重复写 `TargetFramework`，继承根级设置。
-- 验证信号：`dotnet build -c Release` 成功；生成的 `obj/project.assets.json` 中 `targetFramework` 为 `net11.0-windows`。
-- 状态：`未执行`。
+- 前置：R-01、R-02a 通过；项目名 `BatteryMonitor`（D-010）。
+- 实际做法：`dotnet new sln -n BatteryMonitor -f sln`（SDK 11 默认生成 `.slnx`，改用经典 `.sln`）→ 手写 `BatteryMonitor.App`（`WinExe` + `UseWindowsForms`）与 `BatteryMonitor.Core`（`classlib`）两个 `.csproj`，不写 `TargetFramework` → `dotnet sln add --in-root`。
+- 验证信号：`dotnet build -c Release` 成功；产物路径含 `net11.0-windows`。
+- 状态：`已执行`（2026-12-06）：2 个项目，构建 0 警告 0 错误。`Providers` 项目按计划在 M0.3 建，当前不存在。
 
 ## R-03 Release 构建与测试
 
 - 前置：R-02 完成。
 - 命令：`dotnet build -c Release`；`dotnet test -c Release`
-- 验证信号：0 error；测试全部通过；失败项写入 `NOW.md`。
-- 状态：`不可用`（无代码）。
+- 状态：构建 `已执行`（2026-12-06，0 警告 0 错误）；测试 `不可用`（尚无测试项目，M0.2 前需先确认是否引入 xUnit/NuGet 包）。
 
 ## R-04 运行托盘应用
 
-- 前置：`src/BatteryMonitor.App` 存在且已构建。
-- 命令：`dotnet run --project src/BatteryMonitor.App -c Release`
-- 验证信号：托盘出现图标；右键菜单可打开；退出后进程消失、无残留 Worker。
-- 状态：`不可用`。
+- 前置：已构建，路径 `src/BatteryMonitor.App/bin/x64/Release/net11.0-windows/BatteryMonitor.exe`。
+- 命令：直接运行 exe；调试时 `dotnet run --project src/BatteryMonitor.App -c Release`。
+- 验证信号：托盘出现图标；左键开合弹层；右键菜单四项；退出后进程消失。
+- 状态：`已执行（冒烟，2026-12-06）`：首实例存活 3 秒未崩溃、第二实例立即退出（单实例生效）、进程数 1、结束后 0 残留。**未做人工视觉验收**（图标外观、弹层布局、DPI、读屏）。
 
 ## R-05 采集蓝牙设备与服务 UUID
 

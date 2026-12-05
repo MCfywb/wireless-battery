@@ -6,47 +6,34 @@
 
 ```text
 D:/code/wireless-battery/            # git 仓库根，分支 main
-├─ .git/                             # 仅一个历史提交：ebb24b1 初始化仓库
 ├─ .gitignore                        # 排除构建产物与本地配置
 ├─ global.json                       # SDK 锁定 11.0.100
-├─ Directory.Build.props             # 仓库级 TargetFramework=net11.0-windows
+├─ Directory.Build.props             # 仓库级 TargetFramework=net11.0-windows / x64
+├─ BatteryMonitor.sln                # 经典格式（SDK 默认生成 .slnx，已改回）
 ├─ AGENTS.md                         # 长期规则
 ├─ PROJECT_INDEX.md                  # 路由索引
-└─ docs/
-   └─ context/
-      ├─ NOW.md                      # 当前状态（权威）
-      ├─ MAP.md                      # 本文件
-      ├─ RUNBOOK.md                  # 操作与执行状态
-      ├─ DECISIONS.md                # 决策记录
-      ├─ RISKS.md                    # 风险登记
-      ├─ development-plan.md         # 开发方案（计划）
-      ├─ feasibility-report.md       # 可行性报告（调研）
-      └─ history/
-         └─ README.md                # 归档索引
+├─ docs/context/                     # NOW/MAP/RUNBOOK/DECISIONS/RISKS/DEVICE_SUPPORT/
+│                                    # KICKOFF_PLAN + 两份基线文档 + history/README.md
+└─ src/
+   ├─ BatteryMonitor.App/            # Program, TrayIcon, PopoverForm, DeviceRow, TrayGlyph, Theme
+   └─ BatteryMonitor.Core/           # DeviceReading, IBatterySource, DeviceKind, AppPaths
 ```
 
-不存在：`src/`、`tests/`、`plugins/`、`templates/`、`packaging/`、`testdata/`、任何 `.sln` 与 `.csproj`、`README.md`。根级构建约束（`global.json`、`Directory.Build.props`）已就位，但尚无项目可应用。
+不存在：`tests/`、`plugins/`、`templates/`、`packaging/`、`testdata/`、`BatteryMonitor.Providers/`、`README.md`。`Providers` 按计划在 M0.3 创建；测试项目待确认是否引入 NuGet 测试包。
 
-## 2. 计划目录（未创建）
+## 2. 计划目录（部分已创建）
 
-来源：`development-plan.md` §3.3。项目名按 `DECISIONS.md` D-010 定为 `BatteryMonitor`（方案原文写的 `PeripheralBatteryMonitor` 已作废）。落地时如与本表不同，以实际目录为准并修订本节。
+来源：`KICKOFF_PLAN.md` §2（架构权威）与 `DECISIONS.md` D-013。方案 §3.3 的六项目结构（Windows / PluginHost / PluginSdk / Diagnostics）**已被 D-013 取代**，不要按它建项目。
 
 ```text
 BatteryMonitor/
-├─ BatteryMonitor.sln
-├─ Directory.Build.props / global.json / .gitignore / README.md
+├─ BatteryMonitor.sln              # 已存在
 ├─ src/
-│  ├─ BatteryMonitor.App/          # WinForms、NotifyIcon、菜单、设置
-│  ├─ BatteryMonitor.Core/         # 电量模型、调度、去重、过期
-│  ├─ BatteryMonitor.Windows/      # BT/BLE/HID/PnP 封装
-│  ├─ BatteryMonitor.PluginHost/   # Worker 生命周期 + JSONL IPC
-│  ├─ BatteryMonitor.PluginSdk/    # manifest、模型、契约
-│  └─ BatteryMonitor.Diagnostics/  # 设备清单、日志打包、脱敏
-├─ plugins/{builtin, vivo-tws-3i, iqoo-tws-2, valkyrie-m1-2p4g, aula-f87pro}/
-├─ templates/DevicePlugin.Template/
-├─ tests/                             # Core / Windows / Protocol / PluginHost / HardwareTests
-├─ testdata/{sanitized-packets, expected-readings}/
-└─ packaging/{publish.ps1, install.ps1}
+│  ├─ BatteryMonitor.App/          # 已存在：托盘、弹层、行绘制、图标、主题
+│  ├─ BatteryMonitor.Core/         # 已存在：模型、契约、路径
+│  └─ BatteryMonitor.Providers/    # 未创建（M0.3：pnp / gatt / hid 三个只读源）
+├─ tests/BatteryMonitor.Tests/     # 未创建（M0.2 前需确认是否引入 xUnit）
+└─ packaging/publish.ps1           # 未创建（M0.5：x64 自包含发布）
 ```
 
 依赖方向（计划）：`App → Core → PluginSdk`，`App → Windows`，`App → PluginHost → PluginSdk`；插件不得反向引用 `App`/`Windows`。

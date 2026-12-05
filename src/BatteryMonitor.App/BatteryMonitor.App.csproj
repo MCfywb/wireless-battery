@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>BatteryMonitor</AssemblyName>
+    <RootNamespace>BatteryMonitor.App</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BatteryMonitor.Core\BatteryMonitor.Core.csproj" />
+  </ItemGroup>
+
+</Project>

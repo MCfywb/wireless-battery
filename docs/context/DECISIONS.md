@@ -7,8 +7,7 @@
 - `拟定`：来自开发方案的 ADR，未被所有者逐条确认，**不能当作定论**；实施前先确认。
 - `已替代`：被新决策取代，保留 ID 与指向。
 
-## 已确认
-
+## 已确认（D-001–D-012：文档治理、命名、框架、范围）
 ### D-001 文档结构：根目录规则+索引，专题在 docs/context/
 
 - 决策：`AGENTS.md`、`PROJECT_INDEX.md` 置于仓库根；`NOW/MAP/RUNBOOK/DECISIONS/RISKS` 与归档索引置于 `docs/context/`；用户提供的两份源文档复制为 `docs/context/development-plan.md` 与 `docs/context/feasibility-report.md`，内容不改动。
@@ -40,6 +39,7 @@
 - 已知副作用：调研文档中的参考项目 `JKWTCN/BatteryMonitor`（Qt/C++ 上游）与本地项目同名。约定：正文中"本项目 BatteryMonitor"指本仓库，"上游 BatteryMonitor / [R1]"指该开源项目；引用来源时始终带仓库归属。
 - 范围：`development-plan.md` §3.3、§5.2 仍写 `PeripheralBatteryMonitor`，按本决策理解为 `BatteryMonitor`；实际目录以 `MAP.md` 为准。
 - 来源：用户指令（2026-12-06）。
+- 实施附注：SDK 11 的 `dotnet new sln` 默认生成 `.slnx`，实测 `dotnet sln add` 后项目未写入；已改用经典 `.sln`（`-f sln`）。`.slnx` 不需要。
 - 状态：`已确认`。
 
 ### D-011 第一阶段设备范围增加 AULA F87 Pro 键盘
@@ -77,9 +77,9 @@
 | D-007 | 第一阶段只读电量：不做耳机控制面板、不估算百分比、不实现 2.4GHz 空口解调 | `development-plan.md` §1.3 | `拟定` |
 | D-008 | 型号验证状态用五级枚举 `unknown / candidate / captured / protocol-verified / hardware-verified`，逐型号评定 | `development-plan.md` §13.4 | `拟定`，但已作为硬约束写入 `AGENTS.md` |
 
-## 提案：Phase 0 简化（D-013–D-020，待确认）
+## 已确认（D-013–D-020：Phase 0 简化）
 
-来源：`KICKOFF_PLAN.md` §6 与本次开工提案（2026-12-06）。全部为 `拟定`，点头后才实施；实施时改为 `已确认` 并注明日期。
+来源：用户于 2026-12-06 对 `KICKOFF_PLAN.md` §6 三项一次性同意（3 项目架构 / 界面不显示时间与来源 / 托盘不显示数字），等同确认下表全部条目。实施进度见 `NOW.md`。
 
 | ID | 决定 | 用户体验 | 开发者体验 | 智能体体验 |
 | --- | --- | --- | --- | --- |
