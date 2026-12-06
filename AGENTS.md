@@ -77,6 +77,7 @@
 5. 每次 commit 前同步更新 `docs/context/NOW.md`；纯文档任务同样适用。
 6. 未通过构建/测试的改动不提交；实机步骤未完成时在 commit 正文注明 `BLOCKED: requires physical device`。
 7. 不提交构建产物、日志、原始抓包数据、个人配置（见 `.gitignore`）。不主动 `--amend` 或改写已推送历史。
+8. **请求验收前先自检**：每次让你验收前必须依次执行 -- ① 清理构建产物（`dotnet clean`；若它报错、或 `src`/`tests` 下还留着旧的目标框架目录，直接删除 `bin/`、`obj/`）；② `dotnet build BatteryMonitor.sln -c Release`；③ `dotnet test BatteryMonitor.sln -c Release`。把警告数、错误数、测试通过数、关键产物时间戳写进 `NOW.md`。有警告或测试失败时不得请求验收，先修。
 
 ## 8. 本机环境与操作约定
 

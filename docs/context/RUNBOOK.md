@@ -38,7 +38,9 @@
 - 前置：R-02 完成。
 - 命令：`dotnet build BatteryMonitor.sln -c Release`；`dotnet test BatteryMonitor.sln -c Release`
 - 验证信号：0 警告 0 错误；测试全绿。
-- 状态：`已执行`（2026-12-06）：构建 0 警告 0 错误；测试 **9 通过 / 0 失败**（`ReadingMergerTests`）。首次 NuGet 还原成功，未显式配置代理。
+- 状态：`已执行`（2026-12-06）：构建 0 警告 0 错误；测试 **24 通过 / 0 失败**（`ReadingMergerTests` 9 + `ProvidersTests` 15）。NuGet 还原成功，未显式配置代理。
+- 注意（2026-12-06 实测）：`dotnet clean` 不会删除**旧目标框架**的产物目录（换 TFM 后残留 `bin/.../net11.0-windows/`），会干扰"干净构建"判断。换框架或需要彻底重编时，直接删除 `src`、`tests` 下的 `bin`、`obj`。
+- 注意：bin 里部分 dll 时间戳来自 NuGet 包解压时间（如 `xunit.abstractions.dll`），不能用它判断是否重编译；判断依据是 `BatteryMonitor*.dll` 的时间戳。
 
 ## R-04 运行托盘应用
 

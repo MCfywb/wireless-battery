@@ -18,16 +18,17 @@
 | 两份源文档入库 | `docs/context/development-plan.md`、`docs/context/feasibility-report.md`（内容未改动） | 2026-12-06 |
 | 仓库基线确认 | 分支 `main`，远程 `origin` = github.com/MCfywb/wireless-battery，此前的提交为 `ebb24b1 chore: 初始化仓库（干净起点）`；建立文档前工作区无代码 | 2026-12-06 |
 | 工具链核对 | `dotnet --list-sdks` → `11.0.100`；运行时含 `Microsoft.NETCore.App 11.0.0` 与 `Microsoft.WindowsDesktop.App 11.0.0`；Windows `10.0.26300` | 2026-12-06 |
-| 目标框架约束落地 | 根级 `global.json`（SDK `11.0.100`）、`Directory.Build.props`（`net11.0-windows`、x64）、`.gitignore`；仓库根 `dotnet --version` 返回 `11.0.100` | 2026-12-06 |
+| 目标框架约束落地 | 根级 `global.json`（SDK `11.0.100`）、`Directory.Build.props`、`.gitignore`；仓库根 `dotnet --version` 返回 `11.0.100`。框架后按 D-021 加入平台版本 | 2026-12-06 |
 | 命名与设备范围确定 | 项目名 `BatteryMonitor`（纳入参考项目同名区分约定）；设备范围扩至 4 款，新增 AULA F87 Pro；见 `DECISIONS.md` D-010、D-011 与 `DEVICE_SUPPORT.md` | 2026-12-06 |
 | 首次推送完成 | `5beb091` 已推送到 `origin/main`（经本地代理），其后改动尚未推送 | 2026-12-06 |
 | 开工计划就绪 | `docs/context/KICKOFF_PLAN.md`（目标/架构/设计规范/里程碑/验证清单）；文案纪律写入 `AGENTS.md` §6.9 与 `DECISIONS.md` D-012 | 2026-12-06 |
-| M0.1 托盘壳完成 | `BatteryMonitor.sln` + `src/BatteryMonitor.App`、`src/BatteryMonitor.Core` 共 2 个项目；`dotnet build -c Release` 0 警告 0 错误，产物 `net11.0-windows` | 2026-12-06 |
+| M0.1 托盘壳完成 | `BatteryMonitor.sln` + `src/BatteryMonitor.App`、`src/BatteryMonitor.Core` 共 2 个项目；Release 构建 0 警告 0 错误 | 2026-12-06 |
 | 运行时冒烟通过 | 首实例存活 3 秒未崩溃；第二实例立即退出（单实例）；进程数 1；强制结束后残留 0。**未做视觉验收** | 2026-12-06 |
 | M0.2 合并与测试完成 | `ReadingMerger`（优先级 hid > gatt > pnp、字段回退、过期只标记不清零、按名排序）+ `RefreshScheduler` + `DeviceState`；xUnit **9 项全绿**；`--demo` 演示源仅 Debug 构建存在 | 2026-12-06 |
 | 托盘图标重绘 | `TrayGlyph.cs`：电池轮廓 + 正极凸起，无刻度无数字 | 2026-12-06 |
 | M0.3 `pnp` 源代码完成 | `BatteryMonitor.Providers` 项目 + `PnpBatterySource`（AssociationEndpoint 枚举蓝牙设备、读 `System.Devices.BatteryLife`）+ `PercentParser`/`DeviceKindGuesser`；`AppLog` 单文件日志；测试 **24 项全绿**；构建 0 警告 | 2026-12-06 |
 | **真机观察：P0 路径对 TWS 3i 无效** | 运行日志 `refresh sources=1 readings=1 devices=1 :: vivo TWS 3i\|null\|on` —— 设备被枚举、连接状态为真，但 `BatteryLife` 属性缺失。**这是该机型的实测证据，不是推测** | 2026-12-06 |
+| 验收前自检（规则 §7.8） | 15:04 `dotnet clean` 输出含 4 条错误（控制台编码乱码，内容未能确认）且未清除旧目标框架目录 → 手动删除 `bin`/`obj` 共 8 个目录 → 15:06 Release 构建 **0 警告 0 错误**，测试 **24 通过 / 0 失败**；`BatteryMonitor*.dll` 时间戳均为 15:06，目录只剩 `net11.0-windows10.0.26100.0` | 2026-12-06 |
 
 ## 未开始（无任何证据，勿当作已完成）
 
@@ -36,11 +37,11 @@
 - 4 款设备的蓝牙服务 UUID / USB VID/PID / HID descriptor：未采集（键盘三模各自身份也未知）。
 - vivo TWS 3i、iQOO TWS 2 的私有通道握手与电量查询：未尝试。
 - AULA F87 Pro 的具体型号（Pro / Pro V2）与电量暴露方式：未核实。
-- 任何构建、单元测试、实机测试：从未运行。
+- M0.4 / M0.5 全部内容未开始：`gatt`、`hid` 源，设置页，发布脚本。
 
 ## 阻塞与未知
 
-- **待人工验收**：托盘图标、弹层三态（正常 / 未知 / 断连）、过期透明度、DPI、读屏 —— 需你亲眼看，我无法验证界面观感。
+- **待你验收**：清单见 `KICKOFF_PLAN.md` §5.3，本次重点是托盘图标外观、弹层三态（正常 / 未知 / 断连）、过期透明度、DPI 100/150/200%、深色模式、读屏；以及一台真实设备是否能显示百分比。
 - `BLOCKED: requires physical device` — 4 款设备（含 AULA F87 Pro 与其 2.4G 接收器）必须在真机上采集身份信息。当前会话未见设备在场的证据；此项不阻塞 M0.1–M0.2。
 - 未知：Windows 是否向第三方程序暴露 vivo 私有 RFCOMM 服务（`00000837-d102-11e1-9b23-00025b00a5a5`）——只有真机服务发现才能回答。
 - 未知：iQOO TWS 2 是否复用 vivo GAIA Profile。已知协议证据来自其他型号（如 TWS 3e），不能推及目标型号。
