@@ -219,7 +219,7 @@ public sealed record DeviceReading(
 | M0.1 | 托盘 + 单实例 + 空弹层（`无设备`） | 双击 exe 只有一个图标；点开/关闭无闪烁 |
 | M0.2 | Core 模型 + 假数据源（仅 `--demo`，Release 不注册） | 三行正确渲染，`null` 显示 `—`，0% 显示 `0%` |
 | M0.3 | `pnp` 源（`System.Devices.BatteryLife`） | 真机至少一台设备显示真实百分比 |
-| M0.4 | `gatt` 源 + `hid` 源 | 与 M0.3 结果自动合并，不出现同一设备两行 |
+| M0.4 | `hid` 源：先做鼠标 VALKYRIE M1 的 2.4G 接收器（`gatt` 随后） | 能列出接收器暴露的 Battery Strength；读不到显示 `—` |
 | M0.5 | 过期/断连/空态打磨、日志、`packaging/publish.ps1` | §5 人工清单全过；自包含 exe 可双击运行 |
 
 顺序不可颠倒：先有"不撒谎"的模型（M0.2），再接真实数据（M0.3）。否则容易先写 UI 再补语义。

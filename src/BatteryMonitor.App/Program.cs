@@ -32,6 +32,17 @@ internal static class Program
         }
 
         ApplicationConfiguration.Initialize();
+
+#if DEBUG
+        var shotIndex = Array.IndexOf(args, "--shot");
+        if (shotIndex >= 0)
+        {
+            var target = shotIndex + 1 < args.Length ? args[shotIndex + 1] : AppPaths.Root;
+            RenderProbe.Run(target);
+            return;
+        }
+#endif
+
         using var tray = new TrayIcon(CreateSources(args));
         Application.Run();
     }

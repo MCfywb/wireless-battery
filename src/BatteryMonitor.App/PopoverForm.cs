@@ -1,3 +1,5 @@
+using BatteryMonitor.Core;
+
 namespace BatteryMonitor.App;
 
 /// <summary>
@@ -7,6 +9,7 @@ internal sealed class PopoverForm : Form
 {
     private readonly List<DeviceRowData> _rows = [];
     private int _hovered = -1;
+    private long _shownAtMs;
 
     public PopoverForm()
     {
@@ -38,8 +41,10 @@ internal sealed class PopoverForm : Form
 
         ApplySize();
         Location = PlaceNear(anchor);
+        _shownAtMs = Environment.TickCount64;
         Show();
         Activate();
+        AppLog.Write($"popover show rows={_rows.Count}");
     }
 
     private void ApplySize()
@@ -128,7 +133,16 @@ internal sealed class PopoverForm : Form
     protected override void OnDeactivate(EventArgs e)
     {
         base.OnDeactivate(e);
+
+        // 点击托盘图标弹层时，窗口常会瞬时失去激活态；直接隐藏会表现为"弹不出来"。
+        if (Environment.TickCount64 - _shownAtMs < 250)
+        {
+            AppLog.Write("popover deactivate suppressed (<250ms after show)");
+            return;
+        }
+
         Hide();
+        AppLog.Write("popover hide on deactivate");
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
