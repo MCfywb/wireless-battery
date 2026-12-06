@@ -114,6 +114,14 @@
 - 状态：`已执行`（2026-12-06），四值全部符合。
 - 运行时门禁：低于 26100 时 `Program.Main` 弹提示并退出。**失败分支未实测**（本机为 26300，无法降级验证），阈值逻辑由 `PlatformRequirementTests` 覆盖。
 
+## R-13 只读诊断（蓝牙状态 / 端点 / HID 清单）
+
+- 前置：Debug 构建（`--diagnose` 只在 Debug 存在）。
+- 命令：运行 `src/BatteryMonitor.App/bin/x64/Debug/net11.0-windows10.0.26100.0/BatteryMonitor.exe --diagnose`，然后读 `%LocalAppData%/BatteryMonitor/logs/battery-monitor.log`。
+- 输出行：`bt.adapter`、`bt.radio`（On/Off）、`bt.aep` 及逐条端点、`hid.batteryUsage`、`hid.all` 及逐条 HID 接口。
+- 状态：`已执行`（2026-12-06）。结果：`bt.radio=Off`；`bt.aep=3` 且 TWS 3i 报 `connected=True`（属性不可信）；`hid.batteryUsage=0`、`hid.all=57`。
+- 已尝试并失败：用 `IOCTL_HID_GET_REPORT_DESCRIPTOR` 读描述符（`GENERIC_READ` 与零访问两种方式），52 个接口全部失败（`open:2/3/5`、`ioctl:1`）。相关试探代码已删除，不留未验证实现。
+
 ## 未执行命令清单（防止误读为已验证）
 
 `dotnet new`、`dotnet build`、`dotnet test`、`dotnet run`、USBTreeView、USBPcap、Wireshark、任何 RFCOMM 连接、任何键盘/鼠标模式切换采集 —— 均**未在本项目执行过**。

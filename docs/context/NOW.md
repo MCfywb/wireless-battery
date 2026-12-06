@@ -31,6 +31,8 @@
 | 验收前自检（规则 §7.8） | 15:04 `dotnet clean` 输出含 4 条错误（控制台编码乱码，内容未能确认）且未清除旧目标框架目录 → 手动删除 `bin`/`obj` 共 8 个目录 → 15:06 Release 构建 **0 警告 0 错误**，测试 **24 通过 / 0 失败**；`BatteryMonitor*.dll` 时间戳均为 15:06，目录只剩 `net11.0-windows10.0.26100.0` | 2026-12-06 |
 | 平台下限锁定（D-022） | 仅 Windows 11 24H2+：TFM `net11.0-windows10.0.26100.0`、`TargetPlatformMinVersion=10.0.26100.0`、`WindowsSdkPackageVersion=10.0.26100.87`、`app.manifest` 声明 `maxversiontested 10.0.26100.0`、`Program.Main` 运行时门禁；`-getProperty` 四值实测符合，构建 0 警告 0 错误，测试 **32 通过** | 2026-12-06 |
 | 弹层自渲染探针 + 可诊断日志 | `RenderProbe`（仅 Debug，`--shot <dir>` 离屏渲染 PNG，走真实 `ReadingMerger` 路径）；弹层 show/hide 写日志；显示后 250ms 内的失焦不隐藏（防点击托盘闪退）。截图核对：空态「无设备」、断连「—」、过期变淡、按名排序均正确 | 2026-12-06 |
+| **修正"假连接"** | `pnp` 源加入无线电门禁：`bt.radio=Off` 时不再信任 `Aep.IsConnected`，返回 0 设备。实测蓝牙关闭时日志 `readings=0 devices=0`，弹层回到「无设备」 | 2026-12-06 |
+| 阅读环境诊断模式 | `--diagnose`（仅 Debug）把 `bt.adapter` / `bt.radio` / `bt.aep` / `hid.batteryUsage` / `hid.all` 写入日志；据此识别 M1 为 `VID_3151&PID_402D`（总线描述 `VK M1s`） | 2026-12-06 |
 
 ## 未开始（无任何证据，勿当作已完成）
 
@@ -55,10 +57,12 @@
 
 ## 下一步（按序）
 
-1. M0.4（按你指定顺序）：**先做鼠标 VALKYRIE M1** —— 识别 2.4G 接收器的 VID/PID 与 HID 报告描述符，检查是否暴露 Battery Strength（Usage Page `0x06` / Usage `0x20`）。
-2. 耳机（vivo TWS 3i / iQOO TWS 2）的 GATT 与私有 RFCOMM 研究暂缓，等鼠标这条线跑通再回头。
-3. 分支判断：若 M1 无标准 HID 电量 → 只剩厂商私有报告或空口分析，届时再决定是否启用插件。
-4. 视觉项（DPI、深色、读屏）你已明确不验收，仅在需要时抽查。
+1. **鼠标 VALKYRIE M1（2.4G）**：标准路径已排除（无 HID Battery Strength、无系统电量），只剩厂商私有报告。需要你选一种取证方式：
+   - A. 装厂商配置软件，我用 USBPcap 观察它查询电量时的 USB 交换（只读观察，不重放写命令）；
+   - B. 以管理员身份运行一个只读描述符读取器，先看有没有厂商用途页（`0xFF00` 等）；
+   - C. 暂停 2.4G 电量，先用有线/蓝牙模式验证同一套逻辑。
+2. 耳机（TWS 3i / iQOO TWS 2）的 GATT 与私有 RFCOMM：暂缓，等鼠标这条线有结论。
+3. 视觉项（DPI、深色、读屏）：你已明确不验收，仅在需要时抽查。
 
 ## 证据入口
 

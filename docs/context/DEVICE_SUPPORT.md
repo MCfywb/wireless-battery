@@ -14,7 +14,7 @@
 | --- | --- | --- | --- | --- |
 | vivo TWS 3i | TWS 耳机 | 经典蓝牙；私有 RFCOMM 通道**未确认** | 左耳 / 右耳 / 充电盒 百分比 + 充电状态 | `candidate` |
 | iQOO TWS 2 | TWS 耳机 | 经典蓝牙；私有 RFCOMM 通道**未确认** | 左耳 / 右耳 / 充电盒 百分比 + 充电状态 | `unknown` |
-| VALKYRIE M1 | 鼠标 | 2.4GHz 接收器 + 蓝牙（若该版本支持）+ 有线/底座 | 整机电量 + 充电状态（按设备实际可报字段） | `unknown` |
+| VALKYRIE M1 | 鼠标 | 2.4GHz 接收器（已确认在 2.4G 模式）+ 蓝牙（若该版本支持）+ 有线/底座 | 整机电量 + 充电状态（按设备实际可报字段） | `candidate` |
 | AULA F87 Pro | 机械键盘 | 三模：Type-C 有线 / 2.4G 接收器 / 蓝牙 | 整机电量 + 充电状态（键盘通常只有单一电池仓，不拆部件） | `unknown` |
 
 ## 1.1 实测记录（只追加，不改写历史）
@@ -23,6 +23,9 @@
 | --- | --- | --- | --- |
 | 2026-12-06 | vivo TWS 3i | 应用内 `pnp` 源枚举成功；`System.Devices.Aep.IsConnected` 为真；`System.Devices.BatteryLife` 缺失（日志 `vivo TWS 3i\|null\|on`） | 只证明 **P0 设备属性路径**对该机型不返回电量；不证明 GATT 0x180F 或私有 RFCOMM 不可用 |
 | 2026-12-06 | iQOO TWS 2 / VALKYRIE M1 / AULA F87 Pro | 未出现在蓝牙枚举结果中 | 未连接或未配对，无任何结论 |
+| 2026-12-06 | 蓝牙无线电关闭态 | `bt.radio=Off`，但 `vivo TWS 3i` 的 `Aep.IsConnected` 仍为 True | **AEP 连接态在无线电关闭时不可信**；`pnp` 源已加无线电门禁（关则返回空） |
+| 2026-12-06 | VALKYRIE M1（2.4G 模式） | 总线描述 `VK M1s`；`VID_3151&PID_402D`；系统共 57 个 HID 接口，`Battery Strength (0x06:0x20)` 选择器命中 **0** | 2.4G 模式**没有标准 HID 电量**；只能走厂商私有报告或空口分析 |
+| 2026-12-06 | 其他 HID 设备 | `VID_3554&PID_FA09` 总线描述 `2.4G Wireless Receiver`；`VID_048D&PID_C992` 为 ITE 键盘控制器 | 尚未归属到具体设备，待确认 |
 
 ## 2. AULA F87 Pro 已知与未知
 

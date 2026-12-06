@@ -1,6 +1,7 @@
 using BatteryMonitor.Core;
 using Windows.Devices.Bluetooth;
 using Windows.Devices.Enumeration;
+using Windows.Devices.Radios;
 
 namespace BatteryMonitor.Providers;
 
@@ -19,6 +20,14 @@ public sealed class PnpBatterySource : IBatterySource
 
     public async Task<IReadOnlyList<DeviceReading>> ReadAsync(CancellationToken cancellationToken)
     {
+        if (!await IsRadioOnAsync(cancellationToken).ConfigureAwait(false))
+        {
+            // 无线电关闭时，配对的 AssociationEndpoint 仍可能报 IsConnected=true（Windows 缓存）。
+            // 此时任何"已连接"读数都不可信，直接不返回设备。
+            AppLog.Write("pnp: bluetooth radio off, no readings");
+            return [];
+        }
+
         var selector = BluetoothDevice.GetDeviceSelector();
 
         var devices = await DeviceInformation
@@ -58,6 +67,32 @@ public sealed class PnpBatterySource : IBatterySource
 
     private static int? ReadPercent(DeviceInformation device) =>
         device.Properties.TryGetValue(BatteryLifeProperty, out var raw) ? PercentParser.From(raw) : null;
+
+    /// <summary>
+    /// 只在无线电确实开启时才信任 AssociationEndpoint 的连接状态。
+    /// 拿不到无线电状态时保守取真（宁可信属性，也不隐藏设备），但会留日志。
+    /// </summary>
+    private static async Task<bool> IsRadioOnAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var radios = await Radio.GetRadiosAsync().AsTask(cancellationToken).ConfigureAwait(false);
+            var bluetooth = radios.Where(r => r.Kind == RadioKind.Bluetooth).ToList();
+
+            if (bluetooth.Count == 0)
+            {
+                AppLog.Write("pnp: no bluetooth radio found");
+                return false;
+            }
+
+            return bluetooth.Any(r => r.State == RadioState.On);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"pnp: radio state unknown ({ex.GetType().Name}), trusting device property");
+            return true;
+        }
+    }
 
     private static bool ReadBool(DeviceInformation device, string property) =>
         device.Properties.TryGetValue(property, out var raw) && raw is bool value && value;

@@ -41,6 +41,16 @@ internal static class Program
             RenderProbe.Run(target);
             return;
         }
+
+        if (args.Contains("--diagnose", StringComparer.Ordinal))
+        {
+            foreach (var line in RuntimeInventory.DescribeAsync(CancellationToken.None).GetAwaiter().GetResult())
+            {
+                AppLog.Write(line);
+            }
+
+            return;
+        }
 #endif
 
         using var tray = new TrayIcon(CreateSources(args));
