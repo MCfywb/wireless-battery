@@ -12,6 +12,7 @@
 > **项目侧更新（2026-12-06，非本方案原文）**
 > 项目名已定为 `BatteryMonitor`：文中出现的 `PeripheralBatteryMonitor.sln`、`PeripheralBatteryMonitor.*` 项目名、`%LocalAppData%/PeripheralBatteryMonitor/` 路径，一律按 `BatteryMonitor` 理解（依据 `DECISIONS.md` D-010）。
 > 设备范围已扩为 4 款，新增 AULA F87 Pro 键盘：§1.2 的设备表是 2026-10-26 基线，**当前范围与逐型号验证状态以 `DEVICE_SUPPORT.md` 为准**（依据 D-011）。
+> 平台下限已锁定 Windows 11 24H2（10.0.26100）及以上：文中"Windows 10 / Windows 11 x64"的双系统兼容表述不再适用（依据 D-022）。
 
 ## 0. 给编码 Agent 的总指令
 

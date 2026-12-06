@@ -14,6 +14,16 @@
     <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
     <LangVersion>latest</LangVersion>
 
+    <!--
+      平台下限：Windows 11 24H2（10.0.26100）及以上，不支持 Windows 10。
+      SupportedOSPlatformVersion 由此值派生，不再单独声明，避免两处漂移。
+      依据：DECISIONS D-022。
+    -->
+    <TargetPlatformMinVersion>10.0.26100.0</TargetPlatformMinVersion>
+
+    <!-- 钉住 WinRT 投影包版本，避免不同机器/时间还原出不同的 SDK 投影 -->
+    <WindowsSdkPackageVersion>10.0.26100.87</WindowsSdkPackageVersion>
+
     <!-- 语言与质量基线 -->
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

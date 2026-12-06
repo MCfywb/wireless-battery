@@ -29,6 +29,7 @@
 | M0.3 `pnp` 源代码完成 | `BatteryMonitor.Providers` 项目 + `PnpBatterySource`（AssociationEndpoint 枚举蓝牙设备、读 `System.Devices.BatteryLife`）+ `PercentParser`/`DeviceKindGuesser`；`AppLog` 单文件日志；测试 **24 项全绿**；构建 0 警告 | 2026-12-06 |
 | **真机观察：P0 路径对 TWS 3i 无效** | 运行日志 `refresh sources=1 readings=1 devices=1 :: vivo TWS 3i\|null\|on` —— 设备被枚举、连接状态为真，但 `BatteryLife` 属性缺失。**这是该机型的实测证据，不是推测** | 2026-12-06 |
 | 验收前自检（规则 §7.8） | 15:04 `dotnet clean` 输出含 4 条错误（控制台编码乱码，内容未能确认）且未清除旧目标框架目录 → 手动删除 `bin`/`obj` 共 8 个目录 → 15:06 Release 构建 **0 警告 0 错误**，测试 **24 通过 / 0 失败**；`BatteryMonitor*.dll` 时间戳均为 15:06，目录只剩 `net11.0-windows10.0.26100.0` | 2026-12-06 |
+| 平台下限锁定（D-022） | 仅 Windows 11 24H2+：TFM `net11.0-windows10.0.26100.0`、`TargetPlatformMinVersion=10.0.26100.0`、`WindowsSdkPackageVersion=10.0.26100.87`、`app.manifest` 声明 `maxversiontested 10.0.26100.0`、`Program.Main` 运行时门禁；`-getProperty` 四值实测符合，构建 0 警告 0 错误，测试 **32 通过** | 2026-12-06 |
 
 ## 未开始（无任何证据，勿当作已完成）
 
@@ -42,6 +43,7 @@
 ## 阻塞与未知
 
 - **待你验收**：清单见 `KICKOFF_PLAN.md` §5.3，本次重点是托盘图标外观、弹层三态（正常 / 未知 / 断连）、过期透明度、DPI 100/150/200%、深色模式、读屏；以及一台真实设备是否能显示百分比。
+- **未实测**：低于 26100 时门禁的失败分支（弹窗后退出）无法在本机复现，仅由阈值单测覆盖。
 - `BLOCKED: requires physical device` — 4 款设备（含 AULA F87 Pro 与其 2.4G 接收器）必须在真机上采集身份信息。当前会话未见设备在场的证据；此项不阻塞 M0.1–M0.2。
 - 未知：Windows 是否向第三方程序暴露 vivo 私有 RFCOMM 服务（`00000837-d102-11e1-9b23-00025b00a5a5`）——只有真机服务发现才能回答。
 - 未知：iQOO TWS 2 是否复用 vivo GAIA Profile。已知协议证据来自其他型号（如 TWS 3e），不能推及目标型号。

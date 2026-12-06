@@ -99,7 +99,21 @@
 - 证据：`Microsoft.Windows.SDK.NET.Ref 10.0.26100.87` 已在本地 NuGet 缓存；改造后 4 个项目 Release 构建 0 警告 0 错误，测试 24 项全绿。
 - 范围：全仓库所有项目；代价是目标机器最低 Windows 版本被抬高到 10.0.26100 平台（本机 `10.0.26300` 满足），若将来要支持更低版本需回到 SetupAPI 方案。
 - 来源：M0.3 实施必需（2026-12-06），非用户指令。
-- 状态：`已实施`，**请用户追认**；不接受则回退 TFM 并改 SetupAPI，M0.3 重做。
+- 状态：`已追认`（用户于 2026-12-06 决定保留该框架并进一步锁定平台下限，见 D-022）。
+
+### D-022 平台下限锁定 Windows 11 24H2（10.0.26100）
+
+- 决策：项目**只在 Windows 11 24H2（内部版本 26100）及以上运行**，放弃 Windows 10。约束在四处统一落实：
+  1. **构建属性**（`Directory.Build.props`）：`TargetFramework=net11.0-windows10.0.26100.0`；`TargetPlatformMinVersion=10.0.26100.0`（`SupportedOSPlatformVersion` 由其派生，不重复声明）；`WindowsSdkPackageVersion=10.0.26100.87` 钉住 WinRT 投影包。
+  2. **项目文件**：`BatteryMonitor.App` 引用 `app.manifest`，声明 `supportedOS`（Windows 10/11 家族 GUID）与 `maxversiontested 10.0.26100.0`。
+  3. **依赖声明**：WinRT 投影版本固定，不再随 SDK 补丁浮动。
+  4. **运行时检查**：`Program.Main` 以 `OperatingSystem.IsWindowsVersionAtLeast(10, 0, 26100)` 拦截；不满足则显示所需版本与当前版本后退出，不创建托盘、不写日志。
+- 理由：用户明确要求只支持 Windows 11 24H2 及以上。
+- 证据（2026-12-06 实测）：`-getProperty` 返回 `TargetFramework=net11.0-windows10.0.26100.0`、`TargetPlatformMinVersion=10.0.26100.0`、`SupportedOSPlatformVersion=10.0.26100.0`、`WindowsSdkPackageVersion=10.0.26100.87`；Release 构建 0 警告 0 错误；测试 32 项通过（含边界 26100 / 26101 / 26300 与 26099 / 22631 / 19045）。
+- 影响：`feasibility-report.md`、`development-plan.md` 中"Windows 10 / 11"的兼容表述失效，以本决策为准；将来若误用高于 26100 的 API 会触发 CA1416，必须显式处理。
+- 未验证：门禁的**失败分支**（低于 26100 时弹窗并退出）无法在本机复现，仅由阈值单测覆盖。
+- 来源：用户指令（2026-12-06）。
+- 状态：`已确认`。
 
 ## 记录纪律
 

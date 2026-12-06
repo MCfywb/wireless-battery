@@ -67,6 +67,7 @@
 7. **提交前**：Release 构建通过；测试项目存在时测试必须通过；更新 `docs/context/NOW.md`。未完成的实机验证必须写明，不能只提交代码。
 8. **不把计划当决定**。`development-plan.md` 中的 ADR 与阶段划分属计划，状态以 `DECISIONS.md` 为准。
 9. **界面不写文案**（DECISIONS D-012）。可见界面禁止三类文本：口号/标语、操作引导（"点击刷新以添加设备"）、功能解释（"数据每 60 秒更新"）。允许数值、状态事实词（`未连接`、`无设备`）、无障碍名。判定法：删掉这句用户是否会做错事？不会就删；会就改布局，不许补文案。
+10. **平台下限**（DECISIONS D-022）：只支持 Windows 11 24H2（10.0.26100）及以上。不得下调 TFM 平台版本或 `TargetPlatformMinVersion`，不得为 Windows 10 写兼容分支；调用高于 26100 的 API 会触发 CA1416，必须显式处理（版本守卫或改用低版本 API），不得压制警告。
 
 ## 7. 提交与推送策略
 
@@ -84,6 +85,7 @@
 已核实（核验日期 2026-12-06，范围：本机默认 PATH 下的 dotnet 与仓库配置）：
 
 - Windows 版本 `10.0.26300`；.NET SDK `11.0.100`；运行时含 `Microsoft.NETCore.App 11.0.0` 与 `Microsoft.WindowsDesktop.App 11.0.0`（WinForms 可用）。
+- 运行平台下限：Windows 11 24H2（`10.0.26100`）及以上（D-022）；本机 `10.0.26300` 满足。
 - git 远程 `origin` = `https://github.com/MCfywb/wireless-battery.git`，当前分支 `main`。
 
 操作约定（用户要求，长期有效）：

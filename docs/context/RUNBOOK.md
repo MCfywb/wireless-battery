@@ -106,6 +106,14 @@
 - 状态：`未执行`（无实机采集）。
 - 禁止：不发送灯光、宏、固件等任何写入命令；官方驱动只用于观察是否会显示电量，不从中反推协议后再写命令。
 
+## R-12 平台约束核对
+
+- 前置：无。
+- 命令：`dotnet build src/BatteryMonitor.App/BatteryMonitor.App.csproj -getProperty:TargetFramework -getProperty:TargetPlatformMinVersion -getProperty:SupportedOSPlatformVersion -getProperty:WindowsSdkPackageVersion`
+- 期望：`net11.0-windows10.0.26100.0` / `10.0.26100.0` / `10.0.26100.0` / `10.0.26100.87`。
+- 状态：`已执行`（2026-12-06），四值全部符合。
+- 运行时门禁：低于 26100 时 `Program.Main` 弹提示并退出。**失败分支未实测**（本机为 26300，无法降级验证），阈值逻辑由 `PlatformRequirementTests` 覆盖。
+
 ## 未执行命令清单（防止误读为已验证）
 
 `dotnet new`、`dotnet build`、`dotnet test`、`dotnet run`、USBTreeView、USBPcap、Wireshark、任何 RFCOMM 连接、任何键盘/鼠标模式切换采集 —— 均**未在本项目执行过**。

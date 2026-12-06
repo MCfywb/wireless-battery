@@ -10,6 +10,20 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
+        if (!OperatingSystem.IsWindowsVersionAtLeast(
+                PlatformRequirement.Major,
+                PlatformRequirement.Minor,
+                PlatformRequirement.Build))
+        {
+            MessageBox.Show(
+                $"需要 {PlatformRequirement.Description}。当前系统 {Environment.OSVersion.Version}。",
+                "BatteryMonitor",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+
+            return;
+        }
+
         using var mutex = new Mutex(initiallyOwned: true, InstanceKey, out var isFirst);
 
         if (!isFirst)

@@ -51,7 +51,9 @@ BatteryMonitor/
 | .NET SDK | `11.0.100`（`C:\Program Files\dotnet\sdk`） | `dotnet --list-sdks`，2026-12-06 |
 | .NET 运行时 | `Microsoft.NETCore.App 11.0.0`、`Microsoft.WindowsDesktop.App 11.0.0`（另装 5.0–10.0 多个版本） | `dotnet --list-runtimes`，2026-12-06 |
 | 目标框架 | `net11.0-windows10.0.26100.0`，x64；由根级 `Directory.Build.props` 统一设置，项目可覆盖 | `Directory.Build.props`；DECISIONS D-009 / D-021 |
-| Windows SDK 引用 | `Microsoft.Windows.SDK.NET.Ref 10.0.26100.87`（本地 NuGet 缓存命中，离线可用） | 构建产物路径；2026-12-06 |
+| 平台下限 | `TargetPlatformMinVersion` 与派生的 `SupportedOSPlatformVersion` 均为 `10.0.26100.0`；仅 Windows 11 24H2+ | `-getProperty` 实测 2026-12-06；DECISIONS D-022 |
+| WinRT 投影包 | `WindowsSdkPackageVersion` 固定 `10.0.26100.87` | 同上 |
+| 应用清单 | `src/BatteryMonitor.App/app.manifest`：`supportedOS` + `maxversiontested 10.0.26100.0` | 文件；D-022 |
 | SDK 锁定 | `global.json` → `11.0.100`（`rollForward: latestFeature`）；仓库根 `dotnet --version` 返回 `11.0.100` | 实测 2026-12-06 |
 | git 远程 / 分支 | `origin` = github.com/MCfywb/wireless-battery，`main` | `git remote -v`，2026-12-06 |
 | 蓝牙适配器型号/驱动 | 待核实 | 未采集 |
